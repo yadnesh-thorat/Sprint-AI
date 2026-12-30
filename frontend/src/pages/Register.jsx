@@ -128,7 +128,7 @@ export default function Register() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-[#172B4D]">Instant Backlog Generation</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">Transforms software requirements specifications into structured epics and user stories.</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Transforms software requirements specifications into structured epics and user stories.</div>
                 </div>
               </div>
 
@@ -138,7 +138,7 @@ export default function Register() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-[#172B4D]">Capacity-Balanced Sprints</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">Allocates tasks across team members without exceeding velocity limits.</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Allocates tasks across team members without exceeding velocity limits.</div>
                 </div>
               </div>
 
@@ -147,14 +147,14 @@ export default function Register() {
                   <ShieldCheck size={13} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#172B4D]">Multi-Tenant Security</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">PostgreSQL Row-Level Security keeps your workspace and specifications isolated.</div>
+                  <div className="text-body font-semibold text-[#172B4D]">Workspace Security</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Your workspace and specifications stay private to your account.</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#DFE1E6] text-[11px] text-[#5E6C84]">
+          <div className="pt-6 border-t border-[#DFE1E6] text-meta text-[#5E6C84]">
             Step {step} of 2: {step === 1 ? 'Account details' : 'Workspace configuration'}
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function Register() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#5E6C84] hover:text-gray-600 focus:outline-none cursor-pointer"
                     >
                       {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>

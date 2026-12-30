@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { 
@@ -48,13 +48,29 @@ const COLUMN_CONFIG = {
 export default function Board() {
   const { user, userProjects, activeProjectId, setActiveProjectId, refreshProjects, deleteProject } = useAuth();
   const { projectId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [draggedTask, setDraggedTask] = useState(null);
   const [selectedTask, setSelectedTask] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [roleFilter, setRoleFilter] = useState('ALL');
-  const [onlyMyIssues, setOnlyMyIssues] = useState(false);
+  const searchQuery = searchParams.get('q') || '';
+  const roleFilter = searchParams.get('role') || 'ALL';
+  const onlyMyIssues = searchParams.get('mine') === '1';
+
+  const updateFilterParam = (key, value, defaultValue) => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (!value || value === defaultValue) next.delete(key);
+      else next.set(key, value);
+      return next;
+    }, { replace: true });
+  };
+  const setSearchQuery = (val) => updateFilterParam('q', val, '');
+  const setRoleFilter = (val) => updateFilterParam('role', val, 'ALL');
+  const setOnlyMyIssues = (valOrFn) => {
+    const nextVal = typeof valOrFn === 'function' ? valOrFn(onlyMyIssues) : valOrFn;
+    updateFilterParam('mine', nextVal ? '1' : '', '');
+  };
   const [dragOverCol, setDragOverCol] = useState(null);
   const [copied, setCopied] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
@@ -174,6 +190,12 @@ export default function Board() {
   useEffect(() => {
     fetchBoard();
     fetchMembers();
+  }, [user?.id, activeProjectId, projectId]);
+
+  useEffect(() => {
+    const handleRefresh = () => { fetchBoard(); };
+    window.addEventListener('sprintx:board-refresh', handleRefresh);
+    return () => window.removeEventListener('sprintx:board-refresh', handleRefresh);
   }, [user?.id, activeProjectId, projectId]);
 
   const updateTaskStatus = async (taskId, newStatus, newDescription) => {
@@ -428,39 +450,39 @@ export default function Board() {
   const activeRoles = ['ALL', ...Array.from(new Set(allTasks.map(t => t.requiredRole || 'FE').filter(Boolean)))];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white text-[#172B4D]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-transparent text-[#172B4D]">
       
-      {/* 1. SUB-HEADER: BREADCRUMB & CONTROLS */}
-      <div className="px-6 pt-5 pb-3 border-b border-[#EBECF0] bg-white flex-shrink-0">
+      {/* 1. SUB-HEADER: BREADCRUMB & CONTROLS — 8pt Grid + Layered Glass */}
+      <div className="px-6 pt-6 pb-4 glass-bar flex-shrink-0">
         
-        {/* Breadcrumb path */}
-        <div className="flex items-center gap-1.5 text-xs text-[#5E6C84] mb-1.5 font-medium">
+        {/* Breadcrumb path (Type: Meta 12px) */}
+        <div className="flex items-center gap-2 text-meta text-[#5E6C84] mb-2 font-medium">
           <Link to="/board" className="hover:text-[#0052CC] hover:underline">Projects</Link>
           <ChevronRight size={12} />
           <span className="text-[#0052CC] font-semibold truncate max-w-xs">
             {project.name || user?.organization || 'SprintX Core Software'}
           </span>
           <ChevronRight size={12} />
-          <span className="text-[#172B4D] font-bold">Active Sprints</span>
+          <span className="text-[#172B4D] font-semibold">Active Sprints</span>
         </div>
 
         {/* Board Title & Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           
           {/* Project Title with Interactive Switcher Dropdown */}
           <div className="relative" ref={boardDropdownRef}>
             <button
               type="button"
               onClick={() => setBoardProjectDropdownOpen(!boardProjectDropdownOpen)}
-              className="flex items-center gap-2 group text-left p-1 -ml-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+              className="flex items-center gap-2 group text-left p-2 -ml-2 rounded-lg hover:bg-black/5 transition-colors cursor-pointer"
               title="Switch project board"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#0052CC] text-white flex items-center justify-center font-black text-xs shadow-xs">
+              <div className="w-8 h-8 rounded-lg bg-[#0052CC] text-white flex items-center justify-center font-bold text-meta shadow-xs">
                 {project.name ? project.name.slice(0, 3).toUpperCase() : 'SPX'}
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-xl sm:text-2xl font-bold text-[#172B4D] tracking-tight truncate max-w-sm sm:max-w-md">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-title sm:text-display font-bold text-[#172B4D] truncate max-w-sm sm:max-w-lg">
                     {project.name || 'Active Sprints Board'}
                   </h1>
                   <ChevronDown 
@@ -480,8 +502,8 @@ export default function Board() {
             {boardProjectDropdownOpen && (
               <div className="absolute left-0 top-full mt-1.5 w-72 bg-white border border-[#DFE1E6] rounded-md shadow-lg py-1.5 z-50 divide-y divide-[#EBECF0]">
                 <div className="px-3 py-1.5 flex items-center justify-between bg-[#FAFBFC]">
-                  <span className="text-[10px] font-semibold text-[#5E6C84] uppercase tracking-wider">Switch Project Board</span>
-                  <span className="text-[10px] font-semibold bg-[#DEEBFF] text-[#0052CC] px-1.5 py-0.5 rounded">
+                  <span className="text-meta font-semibold text-[#5E6C84] uppercase tracking-wider">Switch Project Board</span>
+                  <span className="text-meta font-semibold bg-[#DEEBFF] text-[#0052CC] px-1.5 py-0.5 rounded">
                     {projects.length || 1}
                   </span>
                 </div>
@@ -506,7 +528,7 @@ export default function Board() {
                           className="flex items-center gap-2.5 min-w-0 flex-1 pr-2 text-left cursor-pointer"
                         >
                           <div 
-                            className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                            className={`w-6 h-6 rounded flex items-center justify-center text-meta font-bold shrink-0 ${
                               isSelected ? 'bg-[#0052CC] text-white' : 'bg-[#EBECF0] text-[#42526E]'
                             }`}
                           >
@@ -514,7 +536,7 @@ export default function Board() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-semibold truncate leading-tight">{p.name}</div>
-                            <div className="text-[10px] text-[#5E6C84] truncate">
+                            <div className="text-meta text-[#5E6C84] truncate">
                               {p.deadline ? `Target: ${p.deadline}` : 'Scrum Active Sprint'}
                             </div>
                           </div>
@@ -600,7 +622,7 @@ export default function Board() {
           {/* Search + Quick Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search size={14} className="absolute inset-y-0 left-2.5 my-auto text-gray-400 pointer-events-none" />
+              <Search size={14} className="absolute inset-y-0 left-2.5 my-auto text-[#5E6C84] pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search board..."
@@ -628,7 +650,7 @@ export default function Board() {
                 <button
                   key={r}
                   onClick={() => setRoleFilter(r)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-meta font-bold transition-all cursor-pointer ${
                     roleFilter === r
                       ? 'bg-white text-[#0052CC] shadow-xs'
                       : 'text-[#5E6C84] hover:text-[#172B4D]'
@@ -669,9 +691,9 @@ export default function Board() {
         </div>
       </div>
 
-      {/* 2. SPRINT BOARD KANBAN COLUMNS (Zero Horizontal Scroll, Perfect 4-Column Fit) */}
-      <div className="flex-1 overflow-hidden p-3 sm:p-4 lg:p-5 bg-[#F4F5F7] flex flex-col">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 h-full w-full flex-1">
+      {/* 2. SPRINT BOARD KANBAN COLUMNS — 8pt Grid + Layered Glass */}
+      <div className="flex-1 overflow-hidden p-4 sm:p-6 bg-transparent flex flex-col">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 h-full w-full flex-1">
           {COLUMNS.map(colKey => {
             const colConfig = COLUMN_CONFIG[colKey];
             const tasksInCol = displayedTasks.filter(t => (t.status || 'TODO') === colKey);
@@ -679,10 +701,10 @@ export default function Board() {
             return (
               <div
                 key={colKey}
-                className={`flex-1 min-w-0 bg-[#F4F5F7] rounded-lg p-2 sm:p-2.5 flex flex-col h-full border transition-colors overflow-hidden ${
+                className={`flex-1 min-w-0 rounded-xl p-2 flex flex-col h-full border transition-colors overflow-hidden backdrop-blur-md ${
                   dragOverCol === colKey 
-                    ? 'bg-[#DEEBFF]/40 border-[#0052CC]' 
-                    : 'border-[#DFE1E6]'
+                    ? 'bg-[#DEEBFF]/60 border-[#0052CC]' 
+                    : 'bg-white/45 border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                 }`}
                 onDragOver={handleDragOver}
                 onDragEnter={() => setDragOverCol(colKey)}
@@ -690,16 +712,16 @@ export default function Board() {
                 onDrop={(e) => handleDrop(e, colKey)}
               >
                 
-                {/* Column Header */}
-                <div className="flex items-center justify-between px-2 py-1.5 mb-2 bg-white rounded border border-[#DFE1E6] flex-shrink-0">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                {/* Column Header (Type: Meta 12px) */}
+                <div className="flex items-center justify-between px-4 py-2 mb-2 glass-card rounded-lg flex-shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colConfig.dot}`} />
-                    <span className="text-xs font-semibold text-[#172B4D] tracking-wide uppercase truncate">
+                    <span className="text-meta font-semibold text-[#172B4D] uppercase truncate">
                       {colConfig.label}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    <span className="text-[10px] font-semibold text-[#5E6C84] bg-[#FAFBFC] px-1.5 py-0.5 rounded border border-[#EBECF0]">
+                    <span className="text-meta font-semibold text-[#5E6C84] bg-white/70 px-2 py-0.5 rounded border border-slate-200/80">
                       {tasksInCol.length}
                     </span>
                   </div>
@@ -717,18 +739,18 @@ export default function Board() {
                         draggable
                         onDragStart={(e) => handleDragStart(e, task)}
                         onClick={() => setSelectedTask(task)}
-                        className={`bg-white rounded p-3 border transition-colors cursor-grab active:cursor-grabbing hover:border-[#4C9AFF] group shadow-2xs ${
-                          isSelected ? 'ring-2 ring-[#0052CC] border-[#0052CC]' : 'border-[#DFE1E6]'
+                        className={`glass-card rounded-lg p-4 transition-all cursor-grab active:cursor-grabbing hover:border-[#4C9AFF] hover:-translate-y-0.5 group ${
+                          isSelected ? 'ring-2 ring-[#0052CC] border-[#0052CC]' : ''
                         }`}
                       >
-                        {/* Ticket Title */}
-                        <div className="text-xs font-medium text-[#172B4D] leading-snug mb-2 group-hover:text-[#0052CC] transition-colors line-clamp-2">
+                        {/* Ticket Title (Type: Body 14px) */}
+                        <div className="text-body font-medium text-[#172B4D] mb-2 group-hover:text-[#0052CC] transition-colors line-clamp-2">
                           {task.title}
                         </div>
 
-                        {/* Story Parent Tag */}
+                        {/* Story Parent Tag (Type: Meta 12px) */}
                         {task.storyTitle && (
-                          <div className="text-[9px] font-medium text-[#5E6C84] bg-[#FAFBFC] border border-[#EBECF0] rounded px-1.5 py-0.5 mb-2 truncate max-w-full inline-block">
+                          <div className="text-meta font-medium text-[#5E6C84] bg-slate-100/80 border border-slate-200/70 rounded px-2 py-0.5 mb-2 truncate max-w-full inline-block">
                             {task.storyTitle}
                           </div>
                         )}
@@ -743,7 +765,7 @@ export default function Board() {
                             ) : (
                               <span className="text-blue-600 flex-shrink-0" title="Engineering Task"><CheckSquare size={13} /></span>
                             )}
-                            <span className="text-[10px] font-bold text-[#5E6C84] tracking-tight group-hover:underline truncate">
+                            <span className="text-meta font-bold text-[#5E6C84] tracking-tight group-hover:underline truncate">
                               {typeof task.id === 'string' && task.id.startsWith('SPX') ? task.id : `SPX-${task.id?.slice(0, 4) || 'TKT'}`}
                             </span>
                           </div>
@@ -752,7 +774,7 @@ export default function Board() {
                           <div className="flex items-center gap-1 flex-shrink-0">
                             
                             {/* Role Badge */}
-                            <span className={`text-[8px] font-extrabold px-1.5 py-0.5 rounded uppercase ${
+                            <span className={`text-meta font-extrabold px-1.5 py-0.5 rounded uppercase ${
                               task.requiredRole === 'FE' 
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                                 : task.requiredRole === 'BE'
@@ -764,7 +786,7 @@ export default function Board() {
 
                             {/* Assignee Avatar */}
                             <div 
-                              className="w-4.5 h-4.5 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-[8px] font-bold shadow-2xs ring-1 ring-white"
+                              className="w-4.5 h-4.5 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-meta font-bold shadow-2xs ring-1 ring-white"
                               title={task.assignedTo?.name || 'Unassigned'}
                             >
                               {task.assignedTo?.name ? task.assignedTo.name.charAt(0) : 'U'}
@@ -777,7 +799,7 @@ export default function Board() {
 
                   {tasksInCol.length === 0 && !creatingInCol && (
                     <div className="h-20 flex flex-col items-center justify-center border border-dashed border-[#DFE1E6] rounded bg-white/60 text-[#5E6C84] text-xs">
-                      <span className="text-[11px]">No issues</span>
+                      <span className="text-meta">No issues</span>
                     </div>
                   )}
 
@@ -810,11 +832,11 @@ export default function Board() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[9px] font-semibold text-[#5E6C84] uppercase tracking-wider mb-0.5">Role</label>
+                          <label className="block text-meta font-semibold text-[#5E6C84] uppercase tracking-wider mb-0.5">Role</label>
                           <select
                             value={quickTaskForm.role}
                             onChange={e => setQuickTaskForm({ ...quickTaskForm, role: e.target.value })}
-                            className="w-full text-[11px] p-1.5 border border-[#DFE1E6] rounded bg-[#FAFBFC] font-medium text-[#172B4D]"
+                            className="w-full text-meta p-1.5 border border-[#DFE1E6] rounded bg-[#FAFBFC] font-medium text-[#172B4D]"
                           >
                             <option value="FE">Frontend (FE)</option>
                             <option value="BE">Backend (BE)</option>
@@ -827,11 +849,11 @@ export default function Board() {
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-semibold text-[#5E6C84] uppercase tracking-wider mb-0.5">Assignee</label>
+                          <label className="block text-meta font-semibold text-[#5E6C84] uppercase tracking-wider mb-0.5">Assignee</label>
                           <select
                             value={quickTaskForm.assignedTo}
                             onChange={e => setQuickTaskForm({ ...quickTaskForm, assignedTo: e.target.value })}
-                            className="w-full text-[11px] p-1.5 border border-[#DFE1E6] rounded bg-[#FAFBFC] font-medium text-[#172B4D] truncate"
+                            className="w-full text-meta p-1.5 border border-[#DFE1E6] rounded bg-[#FAFBFC] font-medium text-[#172B4D] truncate"
                           >
                             <option value="">Unassigned</option>
                             {availableMembers.map(m => (
@@ -901,7 +923,7 @@ export default function Board() {
             <div className="flex items-center gap-2">
               <button 
                 onClick={() => setSelectedTask(null)}
-                className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1 rounded text-[#5E6C84] hover:text-gray-700 hover:bg-gray-100"
               >
                 <X size={18} />
               </button>
@@ -921,7 +943,7 @@ export default function Board() {
             {/* Status & Properties Grid */}
             <div className="grid grid-cols-2 gap-4 bg-[#FAFBFC] p-4 rounded-lg border border-[#EBECF0]">
               <div>
-                <label className="block text-[11px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                   Status
                 </label>
                 <select
@@ -937,7 +959,7 @@ export default function Board() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                   Priority
                 </label>
                 <div className="text-xs font-bold text-amber-700 py-1.5 px-2.5 bg-amber-50 border border-amber-200 rounded flex items-center gap-1.5">
@@ -947,7 +969,7 @@ export default function Board() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                   Role
                 </label>
                 <div className="text-xs font-bold text-[#172B4D] py-1.5 px-2.5 bg-white border border-[#DFE1E6] rounded">
@@ -956,11 +978,11 @@ export default function Board() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                   Assignee
                 </label>
                 <div className="text-xs font-bold text-[#172B4D] py-1.5 px-2.5 bg-white border border-[#DFE1E6] rounded flex items-center gap-1.5">
-                  <div className="w-4 h-4 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-[9px]">
+                  <div className="w-4 h-4 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-meta">
                     {selectedTask.assignedTo?.name ? selectedTask.assignedTo.name[0] : 'U'}
                   </div>
                   <span className="truncate">{selectedTask.assignedTo?.name || 'Unassigned'}</span>
@@ -984,7 +1006,7 @@ export default function Board() {
                 <label className="text-xs font-bold text-[#5E6C84] uppercase tracking-wider">
                   Subtasks & Acceptance Checklist
                 </label>
-                <span className="text-[11px] font-bold text-[#0052CC]">
+                <span className="text-meta font-bold text-[#0052CC]">
                   {(selectedTask.subtasks || []).filter(s => s.done).length} / {(selectedTask.subtasks || []).length} done
                 </span>
               </div>
@@ -1002,7 +1024,7 @@ export default function Board() {
                       onChange={() => {}}
                       className="w-4 h-4 text-[#0052CC] rounded focus:ring-0"
                     />
-                    <span className={`text-xs flex-1 ${sub.done ? 'line-through text-gray-400' : 'text-[#172B4D]'}`}>
+                    <span className={`text-xs flex-1 ${sub.done ? 'line-through text-[#5E6C84]' : 'text-[#172B4D]'}`}>
                       {sub.title}
                     </span>
                   </div>
@@ -1050,7 +1072,7 @@ export default function Board() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Delete Project Board</h3>
-                  <p className="text-[11px] text-[#5E6C84]">Permanently delete board & all sprint tasks</p>
+                  <p className="text-meta text-[#5E6C84]">Permanently delete board & all sprint tasks</p>
                 </div>
               </div>
               <button 
@@ -1070,7 +1092,7 @@ export default function Board() {
                   <AlertCircle size={14} className="text-red-600 shrink-0" />
                   <span>Cascade Deletion Warning</span>
                 </div>
-                <p className="text-[11px] text-red-700 leading-normal">
+                <p className="text-meta text-red-700 leading-normal">
                   All associated epics, user stories, tasks, subtasks, and role assignments will be removed from the database immediately.
                 </p>
               </div>

@@ -223,7 +223,7 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
         board = parseFallbackBoard(formData.name, srsText || formData.content);
       }
 
-      setLoadingStep('Saving Epics, Stories & Tasks to Supabase...');
+      setLoadingStep('Saving backlog to your workspace...');
 
       // 1. Create Project in DB
       let projectId = null;
@@ -404,7 +404,7 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
                 <h3 className="text-sm font-semibold text-[#172B4D]">Decomposing requirements into backlog...</h3>
                 <p className="text-xs text-[#5E6C84] mt-1 font-mono">{loadingStep}</p>
                 <div className="w-56 h-1 bg-[#EBECF0] rounded-full overflow-hidden mt-4">
-                  <div className="h-full bg-[#0052CC] animate-pulse rounded-full w-2/3" />
+                  <div className="h-full bg-[#0052CC] rounded-full w-2/3 transition-all" />
                 </div>
               </div>
             )}
@@ -481,14 +481,14 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
                       </div>
 
                       {parsingFile && (
-                        <div className="flex items-center gap-2 text-[11px] text-[#0052CC] font-medium mt-1">
+                        <div className="flex items-center gap-2 text-meta text-[#0052CC] font-medium mt-1">
                           <Loader2 size={12} className="animate-spin" />
                           <span>Extracting structured Markdown text...</span>
                         </div>
                       )}
 
                       {tokenOptimization && !parsingFile && (
-                        <div className="mt-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded flex items-center gap-2 text-emerald-800 text-[11px]">
+                        <div className="mt-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded flex items-center gap-2 text-emerald-800 text-meta">
                           <Zap size={12} className="text-emerald-600 flex-shrink-0" />
                           <span>
                             Parsed {tokenOptimization.numPages} page(s) into Markdown (~{tokenOptimization.tokensSavedPercent}% token reduction, ~{tokenOptimization.optimizedTokens} tokens)
@@ -502,7 +502,7 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
                       <p className="text-xs font-semibold text-[#172B4D]">
                         Click to browse or drag & drop requirement document
                       </p>
-                      <p className="text-[11px] text-[#5E6C84] mt-0.5">
+                      <p className="text-meta text-[#5E6C84] mt-0.5">
                         Client-side PDF text extraction extracts clean Markdown before ingestion
                       </p>
                     </div>
@@ -516,7 +516,7 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
                     Specification Content
                   </label>
                   {tokenOptimization?.markdown && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-meta text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       <Zap size={11} className="text-emerald-600" />
                       Optimized (~{tokenOptimization.optimizedTokens} tokens)
                     </span>

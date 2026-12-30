@@ -30,25 +30,25 @@ export default function Landing() {
   const [legalModal, setLegalModal] = useState(null); // 'privacy' | 'terms' | null
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC] text-[#172B4D] font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen ambient-canvas text-[#172B4D] font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
       
-      {/* 1. PROFESSIONAL PRODUCT NAVBAR */}
-      <header className="sticky top-0 z-50 bg-white border-b border-[#DFE1E6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      {/* 1. PROFESSIONAL PRODUCT NAVBAR — 8pt Grid (64px) + Layered Glass */}
+      <header className="sticky top-0 z-50 glass-bar">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           
           {/* Logo Brand */}
           <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2.5 text-[#0052CC] font-bold text-lg tracking-tight">
+            <Link to="/" className="flex items-center gap-2 text-[#0052CC] font-bold text-title">
               <img 
                 src={logo} 
-                className="h-7 w-7 object-contain" 
+                className="h-8 w-8 object-contain" 
                 alt="SprintX Logo" 
               />
-              <span className="text-[#172B4D] font-bold text-base tracking-tight">SprintX</span>
+              <span className="text-[#172B4D] font-bold text-title">SprintX</span>
             </Link>
 
-            {/* Desktop Nav Links */}
-            <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#5E6C84]">
+            {/* Desktop Nav Links (Type: Body 14px) */}
+            <nav className="hidden md:flex items-center gap-6 text-body font-medium text-[#5E6C84]">
               <a href="#features" className="hover:text-[#0052CC] transition-colors">Features</a>
               <a href="#workflow" className="hover:text-[#0052CC] transition-colors">Workflow</a>
               <a href="#security" className="hover:text-[#0052CC] transition-colors">Security</a>
@@ -57,16 +57,16 @@ export default function Landing() {
           </div>
 
           {/* Action CTAs */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-4">
             <Link 
               to="/login" 
-              className="text-xs font-semibold text-[#42526E] hover:text-[#172B4D] px-3 py-1.5 rounded transition-colors"
+              className="text-body font-medium text-[#42526E] hover:text-[#172B4D] px-4 py-2 rounded-lg transition-colors"
             >
               Sign In
             </Link>
             <Link 
               to="/register" 
-              className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2 text-body font-semibold rounded-lg bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
             >
               Get Started
             </Link>
@@ -136,28 +136,28 @@ export default function Landing() {
         )}
       </header>
 
-      {/* 2. PRODUCT HERO SECTION */}
-      <section className="pt-5 pb-14 sm:pt-6 sm:pb-16 bg-white border-b border-[#DFE1E6]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      {/* 2. PRODUCT HERO SECTION — Ambient Light + 4 Font Sizes + 8pt Grid */}
+      <section className="pt-12 pb-16 sm:pt-16 sm:pb-24 bg-transparent border-b border-white/60 overflow-hidden">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center ambient-glow">
 
-          {/* Product Category Label */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-slate-100 border border-slate-200 text-[#5E6C84] text-xs font-medium mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0052CC]" />
+          {/* Product Category Label (Type: Meta 12px) */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-[#5E6C84] text-meta font-semibold mb-6">
+            <span className="w-2 h-2 rounded-full bg-[#0052CC]" />
             <span>Agile Sprint Planning &amp; Backlog Management</span>
           </div>
 
-          {/* Primary Headline */}
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#172B4D] max-w-4xl mx-auto leading-tight">
+          {/* Primary Headline (Type: Display 32px) */}
+          <h1 className="text-display font-bold text-[#172B4D] max-w-4xl mx-auto">
             Convert Software Specifications into Structured Agile Sprints
           </h1>
 
-          {/* Clear, Human Subtitle */}
-          <p className="mt-4 text-sm sm:text-base text-[#5E6C84] max-w-2xl mx-auto leading-relaxed">
+          {/* Clear, Human Subtitle (Type: Body 14px) */}
+          <p className="mt-6 text-body text-[#5E6C84] max-w-2xl mx-auto">
             Upload Software Requirement Specifications (SRS) or PRDs. SprintX breaks down features into epics, user stories, and subtasks, then balances work across engineering roles based on sprint capacity.
           </p>
 
           {/* Action CTAs */}
-          <div className="mt-7 flex items-center justify-center">
+          <div className="mt-8 flex items-center justify-center">
             <Link 
               to="/register" 
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-sm bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
@@ -167,23 +167,23 @@ export default function Landing() {
             </Link>
           </div>
 
-          {/* Concrete Technical Specs Bar */}
-          <div className="mt-12 pt-8 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
-              <div className="text-xs font-bold text-[#172B4D]">Client-Side Parser</div>
-              <div className="text-[11px] text-[#5E6C84] mt-0.5">Zero-waste token extraction from 50+ page PDFs</div>
+          {/* Key Capabilities */}
+          <div className="mt-12 pt-8 border-t border-slate-200/70 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
+            <div className="p-4 glass-card rounded-lg">
+              <div className="text-body font-semibold text-[#172B4D]">PDF Parsing</div>
+              <div className="text-meta text-[#5E6C84] mt-1">Extracts requirements from 50+ page specs locally</div>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
-              <div className="text-xs font-bold text-[#172B4D]">Role Balancing</div>
-              <div className="text-[11px] text-[#5E6C84] mt-0.5">Automated workload distribution for FE, BE &amp; QA</div>
+            <div className="p-4 glass-card rounded-lg">
+              <div className="text-body font-semibold text-[#172B4D]">Role Balancing</div>
+              <div className="text-meta text-[#5E6C84] mt-1">Distributes work across FE, BE, and QA</div>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
-              <div className="text-xs font-bold text-[#172B4D]">Fibonacci Sizing</div>
-              <div className="text-[11px] text-[#5E6C84] mt-0.5">Objective points with Gherkin acceptance criteria</div>
+            <div className="p-4 glass-card rounded-lg">
+              <div className="text-body font-semibold text-[#172B4D]">Sprint Sizing</div>
+              <div className="text-meta text-[#5E6C84] mt-1">Story points with acceptance criteria</div>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-md">
-              <div className="text-xs font-bold text-[#172B4D]">PostgreSQL RLS</div>
-              <div className="text-[11px] text-[#5E6C84] mt-0.5">Strict multi-tenant security with Supabase Auth</div>
+            <div className="p-4 glass-card rounded-lg">
+              <div className="text-body font-semibold text-[#172B4D]">Workspace Isolation</div>
+              <div className="text-meta text-[#5E6C84] mt-1">Private data access scoped to your account</div>
             </div>
           </div>
 
@@ -208,7 +208,7 @@ export default function Landing() {
             <div className="px-4 py-3 border-b border-[#DFE1E6] bg-[#FAFBFC] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-[#172B4D]">Sprint 14: Payment Infrastructure</span>
-                <span className="text-[10px] font-semibold text-[#006644] bg-[#E3FCEF] border border-[#ABF5D1] px-2 py-0.5 rounded">Active Sprint</span>
+                <span className="text-meta font-semibold text-[#006644] bg-[#E3FCEF] border border-[#ABF5D1] px-2 py-0.5 rounded">Active Sprint</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-[#5E6C84]">
@@ -229,12 +229,12 @@ export default function Landing() {
               <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs font-bold text-[#42526E]">
                   <span>TO DO</span>
-                  <span className="bg-white text-[#5E6C84] text-[10px] px-1.5 py-0.5 rounded border border-[#DFE1E6]">2</span>
+                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">2</span>
                 </div>
                 
                 <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
                   <div className="text-xs font-medium text-[#172B4D]">Add webhook signature verification filter</div>
-                  <div className="flex items-center justify-between text-[10px] text-[#5E6C84] pt-1 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
                     <span className="font-semibold text-[#0052CC]">SPX-104</span>
                     <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">BE · 5 pts</span>
                   </div>
@@ -242,7 +242,7 @@ export default function Landing() {
 
                 <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
                   <div className="text-xs font-medium text-[#172B4D]">Write Cypress integration tests for checkout modal</div>
-                  <div className="flex items-center justify-between text-[10px] text-[#5E6C84] pt-1 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
                     <span className="font-semibold text-[#0052CC]">SPX-105</span>
                     <span className="bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">QA · 3 pts</span>
                   </div>
@@ -253,12 +253,12 @@ export default function Landing() {
               <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs font-bold text-[#0052CC]">
                   <span>IN PROGRESS</span>
-                  <span className="bg-white text-[#5E6C84] text-[10px] px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
+                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
                 </div>
 
                 <div className="bg-white rounded-md p-2.5 border border-[#4C9AFF] shadow-xs space-y-2">
                   <div className="text-xs font-medium text-[#172B4D]">Implement payment intent retry backoff queue</div>
-                  <div className="flex items-center justify-between text-[10px] text-[#5E6C84] pt-1 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
                     <span className="font-semibold text-[#0052CC]">SPX-102</span>
                     <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">BE · 8 pts</span>
                   </div>
@@ -269,12 +269,12 @@ export default function Landing() {
               <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs font-bold text-[#974F00]">
                   <span>IN REVIEW</span>
-                  <span className="bg-white text-[#5E6C84] text-[10px] px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
+                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
                 </div>
 
                 <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
                   <div className="text-xs font-medium text-[#172B4D]">Construct checkout confirmation modal &amp; fee banner</div>
-                  <div className="flex items-center justify-between text-[10px] text-[#5E6C84] pt-1 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
                     <span className="font-semibold text-[#0052CC]">SPX-101</span>
                     <span className="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">FE · 5 pts</span>
                   </div>
@@ -285,12 +285,12 @@ export default function Landing() {
               <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs font-bold text-[#006644]">
                   <span>DONE</span>
-                  <span className="bg-white text-[#5E6C84] text-[10px] px-1.5 py-0.5 rounded border border-[#DFE1E6]">3</span>
+                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">3</span>
                 </div>
 
                 <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs opacity-90 space-y-2">
                   <div className="text-xs font-medium text-[#5E6C84] line-through">Schema migration for customer transactions table</div>
-                  <div className="flex items-center justify-between text-[10px] text-[#5E6C84] pt-1 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
                     <span className="font-semibold text-[#5E6C84]">SPX-098</span>
                     <span className="bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded font-bold">DB · 5 pts</span>
                   </div>
@@ -396,7 +396,7 @@ export default function Landing() {
             <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
               <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">1</div>
               <h3 className="text-xs font-bold text-[#172B4D]">Upload Document</h3>
-              <p className="text-[11px] text-[#5E6C84] leading-relaxed">
+              <p className="text-meta text-[#5E6C84] leading-relaxed">
                 Select your SRS document, PRD, or paste raw architectural specifications into the workspace.
               </p>
             </div>
@@ -404,7 +404,7 @@ export default function Landing() {
             <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
               <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">2</div>
               <h3 className="text-xs font-bold text-[#172B4D]">Decompose Requirements</h3>
-              <p className="text-[11px] text-[#5E6C84] leading-relaxed">
+              <p className="text-meta text-[#5E6C84] leading-relaxed">
                 The engine breaks down the spec into hierarchical epics, user stories, and subtasks with acceptance criteria.
               </p>
             </div>
@@ -412,7 +412,7 @@ export default function Landing() {
             <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
               <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">3</div>
               <h3 className="text-xs font-bold text-[#172B4D]">Balance Workload</h3>
-              <p className="text-[11px] text-[#5E6C84] leading-relaxed">
+              <p className="text-meta text-[#5E6C84] leading-relaxed">
                 Tasks are matched to engineers according to their specialization (FE, BE, QA) without exceeding velocity limits.
               </p>
             </div>
@@ -420,7 +420,7 @@ export default function Landing() {
             <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
               <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">4</div>
               <h3 className="text-xs font-bold text-[#172B4D]">Execute on Board</h3>
-              <p className="text-[11px] text-[#5E6C84] leading-relaxed">
+              <p className="text-meta text-[#5E6C84] leading-relaxed">
                 Track status across To Do, In Progress, In Review, and Done with live database persistence.
               </p>
             </div>
@@ -564,7 +564,7 @@ export default function Landing() {
               <div className="flex items-center gap-2.5">
                 <img src={logo} className="h-7 w-7 object-contain" alt="SprintX Logo" />
                 <span className="font-bold text-base text-[#172B4D] tracking-tight">SprintX</span>
-                <span className="text-[10px] font-semibold bg-blue-50 text-[#0052CC] border border-blue-200 px-2 py-0.5 rounded">
+                <span className="text-meta font-semibold bg-blue-50 text-[#0052CC] border border-blue-200 px-2 py-0.5 rounded">
                   Enterprise Agile
                 </span>
               </div>
@@ -573,20 +573,9 @@ export default function Landing() {
                 Autonomous requirement decomposition and agile sprint planning system. Convert raw specifications, PRDs, and RFCs into structured epics, user stories, and role-balanced sprint backlogs.
               </p>
 
-              {/* Live Operational Status */}
-              <div className="pt-1">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  <span>All Systems Operational (99.99% Uptime)</span>
-                </div>
-              </div>
-
-              <div className="text-[11px] text-[#5E6C84] flex items-center gap-1.5 pt-0.5">
-                <ShieldCheck size={13} className="text-[#0052CC]" />
-                <span>Zero-Trust PostgreSQL Row-Level Security Enforced</span>
+              <div className="text-meta text-[#5E6C84] flex items-center gap-2 pt-1">
+                <ShieldCheck size={14} className="text-[#0052CC]" />
+                <span>Private workspace isolation enabled</span>
               </div>
             </div>
 
@@ -654,7 +643,7 @@ export default function Landing() {
                     className="hover:text-[#0052CC] text-left transition-colors font-medium text-[#172B4D] flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Privacy Policy</span>
-                    <span className="text-[9px] bg-slate-100 text-slate-600 px-1 py-0.2 rounded font-semibold border border-slate-200">GDPR</span>
+                    <span className="text-meta bg-slate-100 text-slate-600 px-1 py-0.2 rounded font-semibold border border-slate-200">GDPR</span>
                   </button>
                 </li>
                 <li>
@@ -699,7 +688,7 @@ export default function Landing() {
           </div>
 
           {/* Sub-Footer Copyright & Quick Links */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#5E6C84]">
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-meta text-[#5E6C84]">
             <div>
               &copy; {new Date().getFullYear()} SprintX Technologies Inc. All rights reserved.
             </div>
@@ -749,7 +738,7 @@ export default function Landing() {
                   <h3 className="text-base font-bold text-[#172B4D]">
                     {legalModal === 'privacy' ? 'SprintX Privacy Policy' : 'SprintX Terms of Service'}
                   </h3>
-                  <p className="text-[11px] text-[#5E6C84]">
+                  <p className="text-meta text-[#5E6C84]">
                     Last updated: October 2026 &bull; Strict Zero-Trust Enterprise Standards
                   </p>
                 </div>
@@ -781,7 +770,7 @@ export default function Landing() {
                 <button
                   type="button"
                   onClick={() => setLegalModal(null)}
-                  className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer ml-1"
+                  className="p-1 rounded-lg text-[#5E6C84] hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer ml-1"
                 >
                   <CloseIcon size={18} />
                 </button>
@@ -895,7 +884,7 @@ export default function Landing() {
 
             {/* Modal Footer */}
             <div className="px-6 py-3.5 bg-slate-50 border-t border-[#EBECF0] flex items-center justify-between flex-shrink-0">
-              <div className="text-[11px] text-[#5E6C84]">
+              <div className="text-meta text-[#5E6C84]">
                 Enterprise Security &amp; Compliance Verified
               </div>
               <button

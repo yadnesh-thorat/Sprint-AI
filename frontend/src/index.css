@@ -5,9 +5,97 @@
 @layer base {
   html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-size: 16px;
   }
   body {
-    @apply bg-[#FAFBFC] text-[#172B4D] font-sans antialiased;
+    @apply text-[#172B4D] font-sans antialiased;
+    background-color: #F4F6FA;
+    background-image:
+      radial-gradient(64rem 36rem at 12% -8%, rgba(0, 82, 204, 0.08), transparent 60%),
+      radial-gradient(52rem 32rem at 88% 4%, rgba(14, 165, 233, 0.08), transparent 58%),
+      radial-gradient(48rem 28rem at 50% 100%, rgba(99, 102, 241, 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  /* Atmospheric ambient canvas for main workspace & landing hero */
+  .ambient-canvas {
+    background-color: #F4F6FA;
+    background-image:
+      radial-gradient(56rem 32rem at 15% 0%, rgba(0, 82, 204, 0.09), transparent 60%),
+      radial-gradient(48rem 28rem at 85% 8%, rgba(14, 165, 233, 0.09), transparent 55%),
+      radial-gradient(44rem 24rem at 52% 96%, rgba(99, 102, 241, 0.06), transparent 60%);
+  }
+
+  /* Layered Glass — floating chrome (nav bar, sticky toolbars) */
+  .glass-bar {
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 -1px 0 rgba(23, 43, 77, 0.06),
+      0 8px 24px -12px rgba(23, 43, 77, 0.12);
+  }
+
+  /* Layered Glass — secondary floating panels (sidebars, dropdowns, modals) */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.80);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 12px 32px -12px rgba(23, 43, 77, 0.14),
+      0 0 0 1px rgba(23, 43, 77, 0.05);
+  }
+
+  /* Layered Glass — elevated content cards preserving high text contrast */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 4px 16px -6px rgba(23, 43, 77, 0.08),
+      0 0 0 1px rgba(23, 43, 77, 0.06);
+  }
+
+  /* Soft atmospheric light halo behind focal hero or card surfaces */
+  .ambient-glow {
+    position: relative;
+  }
+  .ambient-glow::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 0%, rgba(0, 82, 204, 0.12), rgba(14, 165, 233, 0.06) 45%, transparent 72%);
+    filter: blur(24px);
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+/* Honor system reduced-transparency preference */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar,
+  .glass-panel,
+  .glass-card {
+    background: #FFFFFF;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

@@ -47,7 +47,6 @@ import {
   EyeOff,
   Cpu,
   Layers,
-  Sparkles,
   Download,
   BarChart3,
   Search,
@@ -436,7 +435,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
             <ShieldAlert size={36} />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl font-black text-[#172B4D] tracking-tight">Super Administrator Authority Required</h2>
+            <h2 className="text-xl font-bold text-[#172B4D] tracking-tight">Super Administrator Authority Required</h2>
             <p className="text-xs text-slate-600 leading-relaxed">
               This master control plane is cryptographically restricted to platform owners with verified <span className="text-indigo-600 font-bold font-mono">SUPER_ADMIN</span> authorization.
             </p>
@@ -473,28 +472,25 @@ The system must parse incoming multipart PDF documents, extract architectural sc
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl font-black text-[#172B4D] tracking-tight">
-                  SprintX Control Plane
+                <h1 className="text-title font-bold text-[#172B4D]">
+                  Admin Console
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  PostgreSQL 15 Live
+                <span className="px-2.5 py-0.5 rounded-full text-meta font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  Database Live
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-                  <Lock size={10} />
-                  RLS Isolated
+                <span className="px-2.5 py-0.5 rounded-full text-meta font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+                  <Lock size={12} />
+                  Isolated
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-xs text-[#5E6C84] mt-1 flex-wrap">
+              <div className="flex items-center gap-4 text-meta text-[#5E6C84] mt-1 flex-wrap">
                 <span className="flex items-center gap-1.5">
-                  <span>Superadmin:</span>
-                  <span className="text-[#172B4D] font-semibold">{user?.email}</span>
+                  <span>Signed in as</span>
+                  <span className="text-[#172B4D] font-medium">{user?.email}</span>
                 </span>
-                <span className="w-1 h-1 rounded-full bg-slate-300" />
-                <span className="text-slate-600 font-mono text-[11px]">ap-south-1 • 12ms ping</span>
-                <span className="w-1 h-1 rounded-full bg-slate-300" />
-                <span className="text-slate-600 text-[11px] flex items-center gap-1">
-                  <Clock size={11} className="text-slate-400" />
+                <span className="flex items-center gap-1">
+                  <Clock size={12} className="text-[#5E6C84]" />
                   Synced {lastSynced.toLocaleTimeString()}
                 </span>
               </div>
@@ -545,7 +541,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
           <button
             type="button"
             onClick={() => setActionSuccess(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-[11px] cursor-pointer font-medium"
+            className="text-emerald-700 hover:text-emerald-900 text-meta cursor-pointer font-medium"
           >
             Dismiss
           </button>
@@ -578,7 +574,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${isActive ? 'bg-[#0052CC] text-white' : 'bg-[#EBECF0] text-[#5E6C84]'
+                <span className={`text-meta px-1.5 py-0.2 rounded font-medium ${isActive ? 'bg-[#0052CC] text-white' : 'bg-[#EBECF0] text-[#5E6C84]'
                   }`}>
                   {tab.badge}
                 </span>
@@ -605,13 +601,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
               {/* Card 1: Visitors */}
               <div className="bg-white border border-[#DFE1E6] rounded-lg p-4 shadow-xs">
                 <div className="flex items-center justify-between text-[#5E6C84] mb-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">Platform Traffic</span>
+                  <span className="text-meta font-semibold uppercase tracking-wider">Platform Traffic</span>
                   <div className="w-7 h-7 rounded bg-[#FAFBFC] border border-[#EBECF0] text-[#0052CC] flex items-center justify-center">
                     <Globe size={14} />
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-[#172B4D] tracking-tight">{metrics.todayVisits}</div>
-                <div className="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-[#EBECF0]">
+                <div className="flex items-center justify-between text-meta mt-2 pt-2 border-t border-[#EBECF0]">
                   <span className="text-[#5E6C84]">7-Day Hits: <strong className="text-[#172B4D] font-medium">{metrics.weeklyVisits}</strong></span>
                   <span className="text-[#006644] font-medium flex items-center gap-1">
                     <Activity size={12} />
@@ -623,13 +619,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
               {/* Card 2: Workspaces */}
               <div className="bg-white border border-[#DFE1E6] rounded-lg p-4 shadow-xs">
                 <div className="flex items-center justify-between text-[#5E6C84] mb-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">Registered Tenants</span>
+                  <span className="text-meta font-semibold uppercase tracking-wider">Registered Tenants</span>
                   <div className="w-7 h-7 rounded bg-[#FAFBFC] border border-[#EBECF0] text-[#0052CC] flex items-center justify-center">
                     <Building2 size={14} />
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-[#172B4D] tracking-tight">{metrics.totalUsers}</div>
-                <div className="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-[#EBECF0]">
+                <div className="flex items-center justify-between text-meta mt-2 pt-2 border-t border-[#EBECF0]">
                   <span className="text-[#5E6C84]">Total Squad Members:</span>
                   <span className="text-[#172B4D] font-medium">{metrics.totalTeamMembers} Engineers</span>
                 </div>
@@ -638,13 +634,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
               {/* Card 3: AI Key Gateway Pool */}
               <div className="bg-white border border-[#DFE1E6] rounded-lg p-4 shadow-xs">
                 <div className="flex items-center justify-between text-[#5E6C84] mb-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">AI Key Gateway</span>
+                  <span className="text-meta font-semibold uppercase tracking-wider">AI Key Gateway</span>
                   <div className="w-7 h-7 rounded bg-[#FAFBFC] border border-[#EBECF0] text-[#0052CC] flex items-center justify-center">
                     <Cpu size={14} />
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-[#172B4D] tracking-tight">{metrics.apiKeys.length}</div>
-                <div className="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-[#EBECF0]">
+                <div className="flex items-center justify-between text-meta mt-2 pt-2 border-t border-[#EBECF0]">
                   <span className="text-[#5E6C84]">Failover Gateway:</span>
                   <span className="text-[#006644] font-medium flex items-center gap-1">
                     <CheckCircle2 size={12} />
@@ -656,13 +652,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
               {/* Card 4: Work Items Decomposed */}
               <div className="bg-white border border-[#DFE1E6] rounded-lg p-4 shadow-xs">
                 <div className="flex items-center justify-between text-[#5E6C84] mb-2.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">Decomposed Artifacts</span>
+                  <span className="text-meta font-semibold uppercase tracking-wider">Decomposed Artifacts</span>
                   <div className="w-7 h-7 rounded bg-[#FAFBFC] border border-[#EBECF0] text-[#0052CC] flex items-center justify-center">
                     <Layers size={14} />
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-[#172B4D] tracking-tight">{totalGeneratedWorkItems}</div>
-                <div className="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-[#EBECF0]">
+                <div className="flex items-center justify-between text-meta mt-2 pt-2 border-t border-[#EBECF0]">
                   <span className="text-[#5E6C84]">Backlog Items:</span>
                   <span className="text-[#172B4D] font-medium">{metrics.totalEpics} / {metrics.totalStories} / {metrics.totalTasks}</span>
                 </div>
@@ -680,14 +676,14 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                     <Activity size={16} className="text-[#0052CC]" />
                     <span>Real Traffic Sources</span>
                   </h3>
-                  <span className="text-[11px] text-[#5E6C84] font-mono">public.platform_visits</span>
+                  <span className="text-meta text-[#5E6C84] font-mono">public.platform_visits</span>
                 </div>
 
                 {(metrics.trafficBreakdown || []).length === 0 ? (
                   <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <Radio size={24} className="text-slate-400 mx-auto animate-pulse" />
-                    <div className="text-xs font-semibold text-slate-700">Awaiting External Traffic</div>
-                    <p className="text-[11px] text-slate-500">Visitor sessions on landing page are logged atomically to Supabase.</p>
+                    <Radio size={24} className="text-[#5E6C84] mx-auto" />
+                    <div className="text-body font-semibold text-[#172B4D]">No visitor traffic yet</div>
+                    <p className="text-meta text-[#5E6C84]">Sessions on the landing page will appear here automatically.</p>
                   </div>
                 ) : (
                   <div className="space-y-4 text-xs">
@@ -720,7 +716,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                     <ShieldCheck size={14} className="text-indigo-600" />
                     <span>Database Telemetry Guarantee</span>
                   </div>
-                  <div className="text-[11px] text-slate-600 leading-relaxed">
+                  <div className="text-meta text-slate-600 leading-relaxed">
                     Queries execute via <code className="text-indigo-700 font-mono font-bold">get_superadmin_platform_metrics()</code> with zero mock simulation.
                   </div>
                 </div>
@@ -744,7 +740,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-[#DFE1E6] text-[10px] font-bold uppercase text-[#5E6C84] tracking-wider bg-slate-50/60">
+                      <tr className="border-b border-[#DFE1E6] text-meta font-bold uppercase text-[#5E6C84] tracking-wider bg-slate-50/60">
                         <th className="py-2.5 px-3">Organization</th>
                         <th className="py-2.5 px-3">Manager</th>
                         <th className="py-2.5 px-3 text-center">Projects</th>
@@ -756,12 +752,12 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                       {(metrics.workspaces || []).map(w => (
                         <tr key={w.id} className="hover:bg-slate-50/70 transition-colors">
                           <td className="py-3 px-3 font-bold text-[#172B4D] flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-xl bg-indigo-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
+                            <div className="w-7 h-7 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                               {(w.organization || w.name || 'W').slice(0, 1).toUpperCase()}
                             </div>
                             <span className="truncate max-w-[150px]">{w.organization || w.name || 'SprintX Tenant'}</span>
                           </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-slate-600 truncate max-w-[180px]">
+                          <td className="py-3 px-3 font-mono text-meta text-slate-600 truncate max-w-[180px]">
                             {w.email}
                           </td>
                           <td className="py-3 px-3 font-bold text-[#0052CC] text-center font-mono">
@@ -771,7 +767,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                             {w.members_count || 0}
                           </td>
                           <td className="py-3 px-3">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${w.is_super_admin
+                            <span className={`px-2.5 py-0.5 rounded-full text-meta font-bold ${w.is_super_admin
                                 ? 'bg-purple-50 text-purple-700 border border-purple-200'
                                 : 'bg-blue-50 text-blue-700 border border-blue-200'
                               }`}>
@@ -803,7 +799,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                   <Cpu size={24} />
                 </div>
                 <div>
-                  <h2 className="text-base font-black text-[#172B4D]">Multi-Key AI Gateway & Failover Pool</h2>
+                  <h2 className="text-base font-bold text-[#172B4D]">Multi-Key AI Gateway & Failover Pool</h2>
                   <p className="text-xs text-[#5E6C84] mt-0.5">
                     Rotate LLM API keys across tenants, mask credentials on the server, and automatically fail over upon HTTP 429 quota exhaustion.
                   </p>
@@ -856,7 +852,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-[#DFE1E6] text-[10px] font-bold uppercase text-[#5E6C84] tracking-wider bg-slate-50/60">
+                      <tr className="border-b border-[#DFE1E6] text-meta font-bold uppercase text-[#5E6C84] tracking-wider bg-slate-50/60">
                         <th className="py-2.5 px-3">Label / Alias</th>
                         <th className="py-2.5 px-3">Model</th>
                         <th className="py-2.5 px-3">Masked Secret</th>
@@ -878,13 +874,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 font-mono text-[11px]">
+                            <td className="py-3 px-3 font-mono text-meta">
                               <span className="bg-slate-100 px-2 py-0.5 rounded-md font-semibold text-slate-700 border border-slate-200">
                                 {k.model}
                               </span>
                             </td>
 
-                            <td className="py-3 px-3 font-mono text-[11px]">
+                            <td className="py-3 px-3 font-mono text-meta">
                               <div className="flex items-center gap-1.5">
                                 <span className="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 text-slate-700 truncate max-w-[160px]">
                                   {revealedRawKeys[k.id] ? revealedRawKeys[k.id] : (k.masked_key || '••••••••••••••••')}
@@ -892,7 +888,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                                 <button
                                   type="button"
                                   onClick={() => handleToggleReveal(k)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer transition-colors"
+                                  className="p-1 text-[#5E6C84] hover:text-slate-700 cursor-pointer transition-colors"
                                   title={revealedRawKeys[k.id] ? "Hide unmasked key" : "Server-side reveal unmasked key"}
                                 >
                                   {revealedRawKeys[k.id] ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -900,7 +896,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                                 <button
                                   type="button"
                                   onClick={() => handleCopyKey(k)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer transition-colors"
+                                  className="p-1 text-[#5E6C84] hover:text-slate-700 cursor-pointer transition-colors"
                                   title="Copy key to clipboard"
                                 >
                                   {copiedKey === k.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -910,17 +906,17 @@ The system must parse incoming multipart PDF documents, extract architectural sc
 
                             <td className="py-3 px-3">
                               {k.status === 'ONLINE' ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-fit">
+                                <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-fit">
                                   <CheckCircle2 size={11} />
                                   <span>Online ({k.latency || 'Verified'})</span>
                                 </span>
                               ) : k.status === 'INVALID' ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1 w-fit">
+                                <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1 w-fit">
                                   <AlertTriangle size={11} />
                                   <span>Invalid Key</span>
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
+                                <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
                                   Untested
                                 </span>
                               )}
@@ -930,7 +926,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                               <button
                                 type="button"
                                 onClick={() => handleToggleKeyActive(k)}
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition-all cursor-pointer ${k.is_active
+                                className={`px-2.5 py-0.5 rounded-full text-meta font-extrabold transition-all cursor-pointer ${k.is_active
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                                     : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
                                   }`}
@@ -945,7 +941,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                                   type="button"
                                   onClick={() => handleTestSingleKey(k)}
                                   disabled={isTesting}
-                                  className="px-2.5 py-1 bg-white hover:bg-slate-50 text-[#172B4D] rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 border border-[#DFE1E6] shadow-2xs"
+                                  className="px-2.5 py-1 bg-white hover:bg-slate-50 text-[#172B4D] rounded-lg text-meta font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 border border-[#DFE1E6] shadow-2xs"
                                 >
                                   {isTesting ? <RefreshCw size={12} className="animate-spin text-[#0052CC]" /> : <PlayCircle size={12} className="text-[#0052CC]" />}
                                   <span>{isTesting ? 'Testing...' : 'Test Ping'}</span>
@@ -954,7 +950,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteApiKey(k.id)}
-                                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                                  className="p-1.5 text-[#5E6C84] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                   title="Delete Key from Pool"
                                 >
                                   <Trash2 size={14} />
@@ -989,8 +985,8 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                   disabled={simulatingAi || metrics.apiKeys.length === 0}
                   className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 self-start sm:self-auto"
                 >
-                  {simulatingAi ? <RefreshCw size={13} className="animate-spin" /> : <Sparkles size={13} />}
-                  <span>{simulatingAi ? 'Decomposing via Pool...' : 'Run PDF Decomposer'}</span>
+                  {simulatingAi ? <RefreshCw size={13} className="animate-spin" /> : <Zap size={13} />}
+                  <span>{simulatingAi ? 'Decomposing...' : 'Run PDF Decomposer'}</span>
                 </button>
               </div>
 
@@ -1012,13 +1008,13 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                     <button
                       type="button"
                       onClick={() => handleCopyText(JSON.stringify(simulatedOutput, null, 2), 'sim_pdf')}
-                      className="text-[#0052CC] hover:underline text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-[#0052CC] hover:underline text-meta font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === 'sim_pdf' ? <Check size={12} /> : <Copy size={12} />}
                       <span>{copiedKey === 'sim_pdf' ? 'Copied' : 'Copy JSON'}</span>
                     </button>
                   </div>
-                  <pre className="text-[11px] font-mono text-slate-800 max-h-60 overflow-y-auto bg-white p-3 rounded-xl border border-slate-200">
+                  <pre className="text-meta font-mono text-slate-800 max-h-60 overflow-y-auto bg-white p-3 rounded-xl border border-slate-200">
                     {JSON.stringify(simulatedOutput, null, 2)}
                   </pre>
                 </div>
@@ -1037,7 +1033,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
             {/* Header & Filters */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#DFE1E6] shadow-xs">
               <div>
-                <h2 className="text-base font-black text-[#172B4D]">Registered Organizations & Tenants</h2>
+                <h2 className="text-base font-bold text-[#172B4D]">Registered Organizations & Tenants</h2>
                 <p className="text-xs text-[#5E6C84] mt-0.5">Live directory of all company accounts registered on SprintX AI</p>
               </div>
 
@@ -1063,7 +1059,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                 </div>
 
                 <div className="relative w-full sm:w-60">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5E6C84]" />
                   <input
                     type="text"
                     placeholder="Search company or email..."
@@ -1081,7 +1077,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                 <div key={w.id} className="bg-white border border-[#DFE1E6] hover:border-blue-300 rounded-2xl p-5 shadow-xs space-y-3.5 transition-all group">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs shrink-0">
                         {(w.organization || w.name || 'W').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
@@ -1089,7 +1085,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                         <div className="text-xs text-[#5E6C84] truncate">{w.name || 'Manager'}</div>
                       </div>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${w.is_super_admin
+                    <span className={`px-2 py-0.5 rounded-full text-meta font-bold shrink-0 ${w.is_super_admin
                         ? 'bg-purple-50 text-purple-700 border border-purple-200'
                         : 'bg-blue-50 text-blue-700 border border-blue-200'
                       }`}>
@@ -1103,23 +1099,23 @@ The system must parse incoming multipart PDF documents, extract architectural sc
 
                   <div className="grid grid-cols-2 gap-2 bg-slate-50/70 p-2.5 rounded-xl border border-slate-200 text-xs text-center">
                     <div>
-                      <span className="text-[10px] text-slate-500 font-bold uppercase">Projects</span>
+                      <span className="text-meta text-slate-500 font-bold uppercase">Projects</span>
                       <div className="font-bold text-[#0052CC] font-mono mt-0.5">{w.projects_count || 0} Active</div>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-500 font-bold uppercase">Engineers</span>
+                      <span className="text-meta text-slate-500 font-bold uppercase">Engineers</span>
                       <div className="font-bold text-slate-800 font-mono mt-0.5">{w.members_count || 0} Members</div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
-                    <span className="text-slate-500 text-[10px]">
+                    <span className="text-slate-500 text-meta">
                       {w.registered_at ? new Date(w.registered_at).toLocaleDateString() : 'Active Tenant'}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(w.id, `tenant_${w.id}`)}
-                      className="text-[10px] text-[#0052CC] hover:underline font-mono font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-meta text-[#0052CC] hover:underline font-mono font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === `tenant_${w.id}` ? <Check size={11} /> : <Copy size={11} />}
                       <span>{copiedKey === `tenant_${w.id}` ? 'Copied' : 'Copy UUID'}</span>
@@ -1145,7 +1141,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                     <ShieldCheck size={22} />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-[#172B4D]">PostgreSQL 15 Row-Level Security (RLS) Audit</h3>
+                    <h3 className="text-base font-bold text-[#172B4D]">PostgreSQL 15 Row-Level Security (RLS) Audit</h3>
                     <p className="text-xs text-[#5E6C84]">All 8 platform tables are partitioned by tenant ownership (<code className="text-emerald-700 font-mono font-bold">auth.uid()</code>).</p>
                   </div>
                 </div>
@@ -1171,11 +1167,11 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                         <Database size={12} className={tbl.color} />
                         {tbl.name}
                       </span>
-                      <span className="text-[10px] font-black text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="text-meta font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full border border-emerald-200">
                         {tbl.rls}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600">{tbl.desc}</p>
+                    <p className="text-meta text-slate-600">{tbl.desc}</p>
                     <div className="text-xs font-mono font-bold text-slate-700 pt-1 border-t border-slate-200">
                       Live Rows: <span className={tbl.color}>{tbl.count}</span>
                     </div>
@@ -1203,7 +1199,7 @@ The system must parse incoming multipart PDF documents, extract architectural sc
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Add AI Key to Failover Pool</h3>
-                  <p className="text-[11px] text-[#5E6C84]">Keys are encrypted and masked on the server</p>
+                  <p className="text-meta text-[#5E6C84]">Keys are encrypted and masked on the server</p>
                 </div>
               </div>
               <button

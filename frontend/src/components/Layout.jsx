@@ -381,9 +381,9 @@ export default function Layout({ children }) {
       setIssueDesc('');
       setCreateModalOpen(false);
       
-      // Refresh board if on board page
+      // Refresh board in-place if on board page
       if (location.pathname === '/board') {
-        window.location.reload();
+        window.dispatchEvent(new CustomEvent('sprintx:board-refresh'));
       } else {
         navigate('/board');
       }
@@ -506,12 +506,12 @@ export default function Layout({ children }) {
 
   const adminNavItems = [
     { 
-      section: 'PLATFORM GOVERNANCE',
+      section: 'ADMINISTRATION',
       items: [
-        { path: '/admin?tab=overview', label: 'Overview & Telemetry', icon: <BarChart3 size={18} />, badge: 'Live' },
-        { path: '/admin?tab=api_keys', label: 'AI & PDF API Keys', icon: <Sparkles size={18} />, badge: 'AI' },
-        { path: '/admin?tab=tenants', label: 'Registered Workspaces', icon: <Users size={18} />, badge: null },
-        { path: '/admin?tab=rls_security', label: 'Database & RLS Audit', icon: <Database size={18} />, badge: 'RLS' },
+        { path: '/admin?tab=overview', label: 'Overview', icon: <BarChart3 size={18} />, badge: null },
+        { path: '/admin?tab=api_keys', label: 'API Keys', icon: <Key size={18} />, badge: null },
+        { path: '/admin?tab=tenants', label: 'Workspaces', icon: <Users size={18} />, badge: null },
+        { path: '/admin?tab=rls_security', label: 'Security', icon: <Database size={18} />, badge: null },
       ]
     }
   ];
@@ -520,25 +520,25 @@ export default function Layout({ children }) {
     { 
       section: 'PLANNING',
       items: [
-        { path: '/board', label: 'Active Sprints', icon: <Kanban size={18} />, badge: 'Live' },
-        { path: '/upload', label: 'SRS AI Ingest', icon: <FileUp size={18} />, badge: 'AI' },
+        { path: '/board', label: 'Active Sprints', icon: <Kanban size={18} />, badge: null },
+        { path: '/upload', label: 'Upload Specs', icon: <FileUp size={18} />, badge: null },
       ]
     },
     { 
-      section: 'TEAM & WORKSPACE',
+      section: 'TEAM',
       items: [
-        { path: '/team', label: 'Squad & Roles', icon: <Users size={18} />, badge: null },
+        { path: '/team', label: 'Team', icon: <Users size={18} />, badge: null },
       ]
     },
     ...(user?.isSuperAdmin ? [
       { 
-        section: 'SYSTEM & ADMIN',
+        section: 'ADMIN',
         items: [
           { 
             path: '/admin', 
-            label: 'Master Control Plane', 
+            label: 'Admin Console', 
             icon: <ShieldCheck size={18} className="text-indigo-600" />, 
-            badge: 'HQ' 
+            badge: null 
           },
         ]
       }
@@ -546,7 +546,7 @@ export default function Layout({ children }) {
     { 
       section: 'WORKSPACE',
       items: [
-        { path: '/', label: 'Home & Showcase', icon: <Home size={18} />, badge: null },
+        { path: '/', label: 'Home', icon: <Home size={18} />, badge: null },
       ]
     }
   ];
@@ -554,10 +554,10 @@ export default function Layout({ children }) {
   const currentNavItems = isAdminRoute ? adminNavItems : navItems;
 
   return (
-    <div className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#DEEBFF] selection:text-[#0747A6] bg-[#F4F5F7] text-[#172B4D]">
+    <div className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#DEEBFF] selection:text-[#0747A6] ambient-canvas text-[#172B4D]">
       
-      {/* 1. GLOBAL TOP NAVIGATION BAR */}
-      <header className="h-14 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-40 bg-white border-b border-[#EBECF0] text-[#172B4D] shadow-xs">
+      {/* 1. GLOBAL TOP NAVIGATION BAR — 8pt Grid (64px) + Layered Glass */}
+      <header className="h-16 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 glass-bar text-[#172B4D]">
         
         {/* Left Section: App Switcher + Logo + Control Action */}
         <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
@@ -566,50 +566,30 @@ export default function Layout({ children }) {
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="sm:hidden p-1.5 rounded-md transition-colors text-[#5E6C84] hover:bg-[#EBECF0]"
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMobileMenuOpen}
           >
             <Menu size={20} />
           </button>
 
-          {/* App Switcher */}
-          <div 
-            className="hidden sm:flex items-center justify-center w-8 h-8 rounded-md cursor-pointer transition-colors text-[#5E6C84] hover:bg-[#EBECF0] hover:text-[#172B4D]" 
-            title="Workspace Switcher"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="5" cy="5" r="2.2" />
-              <circle cx="12" cy="5" r="2.2" />
-              <circle cx="19" cy="5" r="2.2" />
-              <circle cx="5" cy="12" r="2.2" />
-              <circle cx="12" cy="12" r="2.2" />
-              <circle cx="19" cy="12" r="2.2" />
-              <circle cx="5" cy="19" r="2.2" />
-              <circle cx="12" cy="19" r="2.2" />
-              <circle cx="19" cy="19" r="2.2" />
-            </svg>
-          </div>
-
           {/* Brand Logo & Name */}
-          <Link to={isAdminRoute ? "/admin" : "/board"} className="flex items-center gap-2 pr-1 group">
+          <Link to={isAdminRoute ? "/admin" : "/board"} className="flex items-center gap-2 pr-1">
             <img 
               src={logo} 
-              className="h-7 w-7 object-contain group-hover:scale-105 transition-transform duration-200" 
+              className="h-7 w-7 object-contain" 
               alt="SprintX AI Logo" 
             />
-            <span className="font-black text-lg tracking-tight hidden md:inline text-slate-950">
-              SprintX <span className="text-blue-500">AI</span>
+            <span className="font-bold text-title hidden md:inline text-[#172B4D]">
+              SprintX <span className="text-[#0052CC]">AI</span>
             </span>
           </Link>
 
           {isAdminRoute ? (
-            <div className="flex items-center gap-2 ml-1 sm:ml-2">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-[11px] font-bold shadow-2xs">
+            <div className="flex items-center gap-2 ml-2">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-meta font-semibold">
                 <ShieldCheck size={13} className="text-indigo-600" />
-                <span>SUPER ADMIN HQ</span>
+                <span>Admin Console</span>
               </span>
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1 bg-slate-100 border border-slate-200 rounded-full text-xs text-slate-700">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[11px] font-medium text-slate-600">ap-south-1 • Latency 10ms</span>
-              </div>
             </div>
           ) : (
             <>
@@ -643,20 +623,21 @@ export default function Layout({ children }) {
           
           {/* Global Search Box with Live Results Dropdown */}
           <div className="relative hidden md:block" ref={searchContainerRef}>
-            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#5E6C84]">
               <Search size={14} />
             </div>
             <input
               ref={searchInputRef}
               type="text"
               placeholder={isAdminRoute ? "Search tenants, projects..." : "Search tickets..."}
+              aria-label={isAdminRoute ? "Search tenants and projects" : "Search tickets"}
               value={searchQuery}
               onChange={e => {
                 setSearchQuery(e.target.value);
                 setIsSearchOpen(true);
               }}
               onFocus={() => setIsSearchOpen(true)}
-              className="w-36 lg:w-48 pl-8 pr-7 py-1 text-xs rounded-md transition-all bg-[#FAFBFC] border border-[#DFE1E6] text-[#172B4D] hover:bg-[#EBECF0] focus:bg-white focus:w-64 focus:ring-2 focus:ring-[#0052CC] focus:border-[#0052CC]"
+              className="w-36 lg:w-48 pl-8 pr-7 py-1 text-xs rounded-md transition-all bg-[#FAFBFC] border border-[#DFE1E6] text-[#172B4D] placeholder:text-[#5E6C84] hover:bg-[#EBECF0] focus:bg-white focus:w-64 focus:ring-2 focus:ring-[#0052CC] focus:border-[#0052CC]"
             />
             {searchQuery ? (
               <button 
@@ -664,18 +645,19 @@ export default function Layout({ children }) {
                   setSearchQuery('');
                   setIsSearchOpen(false);
                 }}
-                className="absolute inset-y-0 right-0 pr-2 flex items-center text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
+                aria-label="Clear search"
+                className="absolute inset-y-0 right-0 pr-2 flex items-center text-[#5E6C84] hover:text-[#172B4D] cursor-pointer"
               >
-                ✕
+                <CloseIcon size={12} />
               </button>
             ) : (
-              <span className="absolute inset-y-0 right-0 pr-2 flex items-center text-[10px] text-gray-400 pointer-events-none font-mono">/</span>
+              <span className="absolute inset-y-0 right-0 pr-2 flex items-center text-meta text-[#5E6C84] pointer-events-none font-mono" aria-hidden="true">/</span>
             )}
 
             {/* Live Search Results Dropdown */}
             {isSearchOpen && searchResults.length > 0 && (
               <div className="absolute left-0 mt-2 w-72 bg-white border border-[#DFE1E6] rounded-xl shadow-xl py-2 z-50 animate-in fade-in duration-100">
-                <div className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Matching Tickets</div>
+                <div className="px-3 py-1 text-meta font-bold text-[#5E6C84] uppercase tracking-wider">Matching Tickets</div>
                 {searchResults.map(ticket => (
                   <Link
                     key={ticket.id}
@@ -687,10 +669,10 @@ export default function Layout({ children }) {
                     className="flex items-center justify-between px-3 py-2 hover:bg-[#F4F5F7] text-xs transition-colors"
                   >
                     <div className="min-w-0 flex-1 pr-2">
-                      <div className="font-bold text-[#0052CC] text-[11px]">{ticket.id}</div>
+                      <div className="font-bold text-[#0052CC] text-meta">{ticket.id}</div>
                       <div className="text-[#172B4D] truncate text-xs">{ticket.title}</div>
                     </div>
-                    <span className="text-[9px] font-extrabold bg-[#DEEBFF] text-[#0052CC] px-2 py-0.5 rounded uppercase">
+                    <span className="text-meta font-bold bg-[#DEEBFF] text-[#0052CC] px-2 py-0.5 rounded uppercase">
                       {ticket.status || 'TODO'}
                     </span>
                   </Link>
@@ -705,6 +687,8 @@ export default function Layout({ children }) {
               onClick={() => setNotificationsOpen(!notificationsOpen)}
               className="relative p-1.5 text-[#5E6C84] hover:bg-[#EBECF0] hover:text-[#172B4D] rounded-full transition-colors cursor-pointer" 
               title="Notifications"
+              aria-label={hasUnread ? "Notifications, unread items" : "Notifications"}
+              aria-expanded={notificationsOpen}
             >
               <Bell size={17} />
               {hasUnread && (
@@ -723,7 +707,7 @@ export default function Layout({ children }) {
                         setHasUnread(false);
                         setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
                       }}
-                      className="text-[11px] font-semibold text-[#0052CC] hover:underline cursor-pointer"
+                      className="text-meta font-semibold text-[#0052CC] hover:underline cursor-pointer"
                     >
                       Mark all as read
                     </button>
@@ -735,9 +719,9 @@ export default function Layout({ children }) {
                     <div key={n.id} className={`px-4 py-2.5 hover:bg-slate-50 transition-colors ${n.unread ? 'bg-blue-50/30' : ''}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="text-xs font-bold text-[#172B4D]">{n.title}</div>
-                        <span className="text-[10px] text-gray-400 whitespace-nowrap">{n.time}</span>
+                        <span className="text-meta text-[#5E6C84] whitespace-nowrap">{n.time}</span>
                       </div>
-                      <p className="text-[11px] text-[#5E6C84] mt-0.5">{n.desc}</p>
+                      <p className="text-meta text-[#5E6C84] mt-0.5">{n.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -750,6 +734,7 @@ export default function Layout({ children }) {
             onClick={() => setHelpModalOpen(true)}
             className="p-1.5 text-[#5E6C84] hover:bg-[#EBECF0] hover:text-[#172B4D] rounded-full transition-colors hidden sm:inline-flex cursor-pointer" 
             title="Shortcuts & Agile Docs"
+            aria-label="Keyboard shortcuts and Agile documentation"
           >
             <HelpCircle size={17} />
           </button>
@@ -772,7 +757,7 @@ export default function Layout({ children }) {
                 <span className="text-xs font-bold text-[#172B4D] leading-none truncate max-w-[90px]">
                   {user?.name || 'Engineer'}
                 </span>
-                <span className="text-[10px] text-[#5E6C84] leading-tight font-medium truncate max-w-[90px]">
+                <span className="text-meta text-[#5E6C84] leading-tight font-medium truncate max-w-[90px]">
                   {user?.organization || 'Company'}
                 </span>
               </div>
@@ -795,7 +780,7 @@ export default function Layout({ children }) {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-[#172B4D] truncate flex items-center gap-1.5">
                         {user?.name || 'Engineer'}
-                        <span className="bg-[#DEEBFF] text-[#0052CC] font-medium px-1.5 py-0.5 rounded text-[10px]">
+                        <span className="bg-[#DEEBFF] text-[#0052CC] font-medium px-1.5 py-0.5 rounded text-meta">
                           {user?.role?.includes('FE') ? 'Frontend' : user?.role?.includes('BE') ? 'Backend' : 'Lead'}
                         </span>
                       </div>
@@ -814,10 +799,10 @@ export default function Layout({ children }) {
                           <Building size={14} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-bold text-slate-800 truncate">
+                          <div className="text-meta font-bold text-slate-800 truncate">
                             {user?.organization || 'My Agile Team'}
                           </div>
-                          <div className="text-[9px] text-blue-600 font-medium">Company Workspace</div>
+                          <div className="text-meta text-blue-600 font-medium">Company Workspace</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -834,7 +819,7 @@ export default function Layout({ children }) {
                             });
                             setCompanyModalOpen(true);
                           }}
-                          className="px-2 py-1 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[10px] font-bold rounded border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-meta font-bold rounded border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
                           title="Edit Company Profile"
                         >
                           <Edit3 size={11} />
@@ -843,7 +828,7 @@ export default function Layout({ children }) {
                         <Link
                           to="/board"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold rounded shadow-xs transition-colors shrink-0 flex items-center gap-1"
+                          className="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-meta font-bold rounded shadow-xs transition-colors shrink-0 flex items-center gap-1"
                         >
                           <span>Board</span>
                           <ChevronRight size={10} />
@@ -855,7 +840,7 @@ export default function Layout({ children }) {
 
                 {/* Fast Navigation Links */}
                 <div className="py-1.5">
-                  <div className="px-3.5 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <div className="px-3.5 py-1 text-meta font-bold text-[#5E6C84] uppercase tracking-wider">
                     Quick Navigation
                   </div>
 
@@ -878,7 +863,7 @@ export default function Layout({ children }) {
                       <Building2 size={15} className="text-blue-600 group-hover:scale-110 transition-transform" />
                       <span className="font-semibold">Company & Workspace Profile</span>
                     </div>
-                    <span className="text-[10px] bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-700 font-bold px-1.5 py-0.5 rounded">Settings</span>
+                    <span className="text-meta bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-700 font-bold px-1.5 py-0.5 rounded">Settings</span>
                   </button>
 
                   <Link 
@@ -890,7 +875,7 @@ export default function Layout({ children }) {
                       <Kanban size={15} className="text-[#0052CC]" />
                       <span className="font-semibold">Active Sprints Board</span>
                     </div>
-                    <span className="text-[10px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">SPX</span>
+                    <span className="text-meta bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">SPX</span>
                   </Link>
 
                   <Link 
@@ -902,42 +887,36 @@ export default function Layout({ children }) {
                       <Users size={15} className="text-emerald-600" />
                       <span className="font-semibold">Team & Capacity Allocator</span>
                     </div>
-                    <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded">Roster</span>
+                    <span className="text-meta bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded">Roster</span>
                   </Link>
 
                   <Link 
                     to="/upload" 
                     onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-2 text-xs text-[#172B4D] hover:bg-[#F4F5F7] transition-colors rounded-md mx-1"
+                    className="flex items-center gap-2.5 px-3.5 py-2 text-body text-[#172B4D] hover:bg-[#F4F5F7] transition-colors rounded-md mx-1"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Sparkles size={15} className="text-purple-600" />
-                      <span className="font-semibold">AI Requirements Ingest</span>
-                    </div>
-                    <span className="text-[10px] bg-purple-50 text-purple-700 font-bold px-1.5 py-0.5 rounded">AI</span>
+                    <FileUp size={15} className="text-[#5E6C84]" />
+                    <span>Upload Specs</span>
                   </Link>
 
                   {user?.isSuperAdmin && (
                     <Link 
                       to="/admin" 
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center justify-between px-3.5 py-2 text-xs text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70 transition-colors rounded-md mx-1 border border-indigo-200/60"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-body text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70 transition-colors rounded-md mx-1 border border-indigo-200/60"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <ShieldCheck size={15} className="text-indigo-600" />
-                        <span className="font-bold">Super Admin Control Plane</span>
-                      </div>
-                      <span className="text-[10px] bg-indigo-600 text-white font-extrabold px-1.5 py-0.5 rounded">HQ</span>
+                      <ShieldCheck size={15} className="text-indigo-600" />
+                      <span>Admin Console</span>
                     </Link>
                   )}
 
                   <Link 
                     to="/" 
                     onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-600 hover:bg-[#F4F5F7] transition-colors rounded-md mx-1"
+                    className="flex items-center gap-2.5 px-3.5 py-2 text-body text-[#5E6C84] hover:bg-[#F4F5F7] transition-colors rounded-md mx-1"
                   >
-                    <Home size={15} className="text-slate-400" />
-                    <span>Product Showcase & Home</span>
+                    <Home size={15} className="text-[#5E6C84]" />
+                    <span>Home</span>
                   </Link>
                 </div>
 
@@ -963,28 +942,29 @@ export default function Layout({ children }) {
       {/* 2. BODY LAYOUT: SIDEBAR + MAIN WORKSPACE */}
       <div className="flex-1 flex overflow-hidden">
         
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar — Layered Glass Panel */}
         <aside 
-          className={`hidden sm:flex flex-col transition-all duration-300 relative flex-shrink-0 select-none bg-[#FAFBFC] border-r border-[#EBECF0] text-[#172B4D] ${isSidebarCollapsed ? 'w-16' : 'w-64'}`}
+          className={`hidden sm:flex flex-col transition-all duration-300 relative flex-shrink-0 select-none glass-panel border-y-0 border-l-0 text-[#172B4D] ${isSidebarCollapsed ? 'w-16' : 'w-64'}`}
         >
           {isAdminRoute ? (
             /* Super Admin Platform Authority Header Widget */
             <div className="p-3 border-b border-[#EBECF0] bg-white flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                   <ShieldCheck size={18} />
                 </div>
                 {!isSidebarCollapsed && (
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-[#172B4D] truncate leading-tight">Master Control Plane</div>
-                    <div className="text-[10px] text-indigo-600 font-semibold truncate">Platform Authority</div>
+                    <div className="text-body font-semibold text-[#172B4D] truncate leading-tight">Master Control Plane</div>
+                    <div className="text-meta text-indigo-600 font-medium truncate">Platform Authority</div>
                   </div>
                 )}
               </div>
               <button
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5E6C84] hover:text-[#172B4D] hover:bg-black/5 transition-colors cursor-pointer"
                 title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
                 {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
               </button>
@@ -1007,7 +987,7 @@ export default function Layout({ children }) {
                   title="Switch company project board"
                 >
                   <div 
-                    className="w-8 h-8 rounded-lg text-white font-black text-xs flex items-center justify-center shadow-xs flex-shrink-0 transition-transform group-hover:scale-105"
+                    className="w-8 h-8 rounded-lg text-white font-bold text-xs flex items-center justify-center shadow-xs flex-shrink-0 transition-transform group-hover:scale-105"
                     style={{ backgroundColor: user?.avatarColor || '#0052CC' }}
                   >
                     {activeProject?.name ? activeProject.name.slice(0, 3).toUpperCase() : 'SPX'}
@@ -1018,7 +998,7 @@ export default function Layout({ children }) {
                         <span className="truncate">{activeProject?.name || user?.organization || 'SprintX Agile Team'}</span>
                         <ChevronDown size={14} className={`text-[#5E6C84] group-hover:text-[#172B4D] transition-transform duration-200 ml-1 shrink-0 ${projectsDropdownOpen ? 'rotate-180' : ''}`} />
                       </div>
-                      <div className="text-[10px] text-[#6B778C] truncate">
+                      <div className="text-meta text-[#6B778C] truncate">
                         {userProjects.length > 1 ? `${userProjects.length} Boards • Click to switch` : 'Software Project (Scrum)'}
                       </div>
                     </div>
@@ -1028,7 +1008,7 @@ export default function Layout({ children }) {
                 {/* Collapse toggle */}
                 <button
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                  className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors shrink-0 ml-1"
+                  className="p-1 rounded text-[#5E6C84] hover:text-gray-700 hover:bg-gray-200 transition-colors shrink-0 ml-1"
                   title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 >
                   {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -1043,9 +1023,9 @@ export default function Layout({ children }) {
                   <div className="px-3 py-1.5 flex items-center justify-between bg-slate-50/80 rounded-t-lg">
                     <div className="flex items-center gap-1.5">
                       <FolderKanban size={13} className="text-[#0052CC]" />
-                      <span className="text-[11px] font-bold text-[#172B4D]">Company Project Boards</span>
+                      <span className="text-meta font-bold text-[#172B4D]">Company Project Boards</span>
                     </div>
-                    <span className="text-[10px] font-extrabold bg-blue-100 text-[#0052CC] px-1.5 py-0.5 rounded">
+                    <span className="text-meta font-extrabold bg-blue-100 text-[#0052CC] px-1.5 py-0.5 rounded">
                       {userProjects.length || 1}
                     </span>
                   </div>
@@ -1078,18 +1058,18 @@ export default function Layout({ children }) {
                             navigate('/board');
                           }}
                           className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors cursor-pointer border-b border-gray-100 ${
-                            activeProjectId === 'ALL' ? 'bg-indigo-50/80 text-indigo-700 font-bold' : 'hover:bg-slate-50 text-[#172B4D]'
+                            activeProjectId === 'ALL' ? 'bg-indigo-50/80 text-indigo-700' : 'hover:bg-slate-50 text-[#172B4D]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
-                            <div className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${
+                            <div className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${
                               activeProjectId === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700'
                             }`}>
                               <Layers size={13} />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold truncate leading-tight">All Projects (Unified Portfolio)</div>
-                              <div className="text-[10px] text-gray-500 truncate">Combined sprint board</div>
+                              <div className="text-body font-medium truncate leading-tight">All Projects</div>
+                              <div className="text-meta text-[#5E6C84] truncate">Combined board</div>
                             </div>
                           </div>
                           {activeProjectId === 'ALL' && (
@@ -1117,7 +1097,7 @@ export default function Layout({ children }) {
                                 className="flex items-center gap-2.5 min-w-0 flex-1 pr-2 text-left cursor-pointer"
                               >
                                 <div 
-                                  className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${
+                                  className={`w-6 h-6 rounded flex items-center justify-center text-meta font-bold shrink-0 ${
                                     isCurrent ? 'bg-[#0052CC] text-white' : 'bg-slate-200 text-slate-700'
                                   }`}
                                 >
@@ -1125,7 +1105,7 @@ export default function Layout({ children }) {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="text-xs font-bold truncate leading-tight">{proj.name}</div>
-                                  <div className="text-[10px] text-gray-500 truncate">
+                                  <div className="text-meta text-gray-500 truncate">
                                     {proj.deadline ? `Target: ${proj.deadline}` : 'Scrum Active Sprint'}
                                   </div>
                                 </div>
@@ -1142,7 +1122,7 @@ export default function Layout({ children }) {
                                   setProjectsDropdownOpen(false);
                                   setDeleteConfirmProject(proj);
                                 }}
-                                className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors opacity-0 group-hover:opacity-100 cursor-pointer ml-1"
+                                className="p-1 text-[#5E6C84] hover:text-red-600 hover:bg-red-50 rounded transition-colors opacity-0 group-hover:opacity-100 cursor-pointer ml-1"
                                 title={`Delete project "${proj.name}"`}
                               >
                                 <Trash2 size={13} />
@@ -1181,7 +1161,7 @@ export default function Layout({ children }) {
                         });
                         setCompanyModalOpen(true);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-md transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-1 text-meta font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-md transition-colors cursor-pointer"
                     >
                       <Building size={13} />
                       <span>Company Workspace Settings</span>
@@ -1197,7 +1177,7 @@ export default function Layout({ children }) {
             {currentNavItems.map((group, idx) => (
               <div key={idx}>
                 {!isSidebarCollapsed && (
-                  <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B778C]">
+                  <div className="px-3 pb-1.5 text-meta font-bold uppercase tracking-wider text-[#6B778C]">
                     {group.section}
                   </div>
                 )}
@@ -1228,7 +1208,7 @@ export default function Layout({ children }) {
                           <span className="flex-1 truncate">{item.label}</span>
                         )}
                         {!isSidebarCollapsed && item.badge && (
-                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${
+                          <span className={`text-meta font-bold px-1.5 py-0.5 rounded ${
                             isAdminRoute 
                               ? 'bg-indigo-100 text-indigo-700 font-bold' 
                               : 'bg-[#DEEBFF] text-[#0052CC]'
@@ -1246,12 +1226,12 @@ export default function Layout({ children }) {
 
           {/* Bottom Sidebar Status */}
           {!isSidebarCollapsed && (
-            <div className="p-3 border-t text-[11px] flex items-center justify-between border-[#EBECF0] bg-white/70 text-[#6B778C]">
+            <div className="p-3 border-t text-meta flex items-center justify-between border-[#EBECF0] bg-white/70 text-[#5E6C84]">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {isAdminRoute ? 'Super Admin Live' : 'Cloud Sync Active'}
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                {isAdminRoute ? 'Admin active' : 'Synced'}
               </span>
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-bold">
+              <span className="font-mono text-meta px-1.5 py-0.5 rounded bg-slate-100 text-[#42526E]">
                 v2.4
               </span>
             </div>
@@ -1268,7 +1248,7 @@ export default function Layout({ children }) {
                   <div className="w-7 h-7 rounded bg-[#0052CC] flex items-center justify-center text-white font-bold text-xs">SPX</div>
                   <span className="font-bold text-sm text-[#172B4D]">SprintX AI</span>
                 </div>
-                <button onClick={() => setIsMobileMenuOpen(false)} className="p-1 text-gray-400">
+                <button onClick={() => setIsMobileMenuOpen(false)} className="p-1 text-[#5E6C84]">
                   <CloseIcon size={18} />
                 </button>
               </div>
@@ -1303,7 +1283,7 @@ export default function Layout({ children }) {
         )}
 
         {/* Main Content Workspace */}
-        <main className="flex-1 min-w-0 overflow-y-auto bg-white flex flex-col">
+        <main className="flex-1 min-w-0 overflow-y-auto bg-transparent flex flex-col">
           {children}
         </main>
       </div>
@@ -1323,7 +1303,7 @@ export default function Layout({ children }) {
               </div>
               <button 
                 onClick={() => setCreateModalOpen(false)}
-                className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1 rounded text-[#5E6C84] hover:text-gray-700 hover:bg-gray-100"
               >
                 <CloseIcon size={18} />
               </button>
@@ -1449,7 +1429,7 @@ export default function Layout({ children }) {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Help & Shortcuts</h3>
-                  <p className="text-[11px] text-[#5E6C84]">SprintX Agile Workspace Guide</p>
+                  <p className="text-meta text-[#5E6C84]">SprintX Agile Workspace Guide</p>
                 </div>
               </div>
               <button 
@@ -1467,27 +1447,27 @@ export default function Layout({ children }) {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Search tickets</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">/</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">/</kbd>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Create issue</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">C</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">C</kbd>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Active Sprints</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">B</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">B</kbd>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Team Allocator</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">T</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">T</kbd>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Import Requirements</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">U</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">U</kbd>
                   </div>
                   <div className="flex items-center justify-between p-2 rounded bg-[#FAFBFC] border border-[#DFE1E6]">
                     <span className="text-[#172B4D] font-medium">Close modals</span>
-                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-[11px] font-mono shadow-xs">ESC</kbd>
+                    <kbd className="px-2 py-0.5 bg-white border border-[#DFE1E6] rounded text-meta font-mono shadow-xs">ESC</kbd>
                   </div>
                 </div>
               </div>
@@ -1542,13 +1522,13 @@ export default function Layout({ children }) {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Company & Workspace Settings</h3>
-                  <p className="text-[11px] text-[#5E6C84]">Manage organization metadata, agile standards, and tenant security</p>
+                  <p className="text-meta text-[#5E6C84]">Manage organization metadata, agile standards, and tenant security</p>
                 </div>
               </div>
               <button 
                 type="button"
                 onClick={() => setCompanyModalOpen(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg text-[#5E6C84] hover:text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
               >
                 <CloseIcon size={18} />
               </button>
@@ -1588,7 +1568,7 @@ export default function Layout({ children }) {
                       Company / Workspace Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Building size={14} className="absolute inset-y-0 left-3 my-auto text-gray-400 pointer-events-none" />
+                      <Building size={14} className="absolute inset-y-0 left-3 my-auto text-[#5E6C84] pointer-events-none" />
                       <input
                         type="text"
                         required
@@ -1598,7 +1578,7 @@ export default function Layout({ children }) {
                         className="w-full py-2.5 pl-9 pr-3 text-xs border border-[#DFE1E6] rounded-lg bg-[#FAFBFC] focus:bg-white focus:ring-2 focus:ring-[#0052CC] text-[#172B4D] font-medium"
                       />
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">This title appears across your navigation bar and agile sprint boards.</p>
+                    <p className="text-meta text-gray-500 mt-1">This title appears across your navigation bar and agile sprint boards.</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1607,7 +1587,7 @@ export default function Layout({ children }) {
                         Manager Title / Role
                       </label>
                       <div className="relative">
-                        <UserCheck size={14} className="absolute inset-y-0 left-3 my-auto text-gray-400 pointer-events-none" />
+                        <UserCheck size={14} className="absolute inset-y-0 left-3 my-auto text-[#5E6C84] pointer-events-none" />
                         <input
                           type="text"
                           placeholder="e.g. Squad Lead & Architect"
@@ -1623,7 +1603,7 @@ export default function Layout({ children }) {
                         Workspace Slug
                       </label>
                       <div className="relative">
-                        <span className="absolute inset-y-0 left-3 my-auto text-xs font-mono text-gray-400 pointer-events-none">/</span>
+                        <span className="absolute inset-y-0 left-3 my-auto text-xs font-mono text-[#5E6C84] pointer-events-none">/</span>
                         <input
                           type="text"
                           placeholder="acme-sprint"
@@ -1640,7 +1620,7 @@ export default function Layout({ children }) {
                       Company Website / Portal URL
                     </label>
                     <div className="relative">
-                      <Globe size={14} className="absolute inset-y-0 left-3 my-auto text-gray-400 pointer-events-none" />
+                      <Globe size={14} className="absolute inset-y-0 left-3 my-auto text-[#5E6C84] pointer-events-none" />
                       <input
                         type="url"
                         placeholder="https://company.com"
@@ -1801,16 +1781,16 @@ export default function Layout({ children }) {
                         <span>{copiedTenantId ? 'Copied' : 'Copy ID'}</span>
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#5E6C84]">Protected by PostgreSQL Row-Level Security (RLS) tenant partitioning.</p>
+                    <p className="text-meta text-[#5E6C84]">Protected by PostgreSQL Row-Level Security (RLS) tenant partitioning.</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-3 bg-blue-50/50 border border-blue-100 rounded-xl">
-                      <div className="text-[10px] font-bold text-blue-900 uppercase">Active Projects</div>
-                      <div className="text-xl font-black text-blue-700 mt-0.5">{userProjects?.length || 1}</div>
+                      <div className="text-meta font-bold text-blue-900 uppercase">Active Projects</div>
+                      <div className="text-xl font-bold text-blue-700 mt-0.5">{userProjects?.length || 1}</div>
                     </div>
                     <div className="p-3 bg-purple-50/50 border border-purple-100 rounded-xl">
-                      <div className="text-[10px] font-bold text-purple-900 uppercase">Account Status</div>
+                      <div className="text-meta font-bold text-purple-900 uppercase">Account Status</div>
                       <div className="text-xs font-bold text-purple-700 mt-1 flex items-center gap-1">
                         <CheckCircle2 size={13} />
                         <span>{user?.isSuperAdmin ? 'Platform Owner' : 'Squad Manager'}</span>
@@ -1833,7 +1813,7 @@ export default function Layout({ children }) {
 
               {/* Live Preview Card */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Live Workspace Preview</div>
+                <div className="text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-2">Live Workspace Preview</div>
                 <div className="flex items-center gap-3">
                   <div 
                     className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0"
@@ -1845,7 +1825,7 @@ export default function Layout({ children }) {
                     <div className="text-xs font-bold text-slate-900 truncate">
                       {companyForm.organization || 'Your Company Workspace'}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-meta text-slate-500 mt-0.5">
                       {companyForm.industry} • {companyForm.teamSize} • {companyForm.sprintCadence}
                     </div>
                   </div>
@@ -1903,7 +1883,7 @@ export default function Layout({ children }) {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Create Project Board</h3>
-                  <p className="text-[11px] text-[#5E6C84]">Spin up a new sprint board for your company</p>
+                  <p className="text-meta text-[#5E6C84]">Spin up a new sprint board for your company</p>
                 </div>
               </div>
               <button 
@@ -1947,7 +1927,7 @@ export default function Layout({ children }) {
                   <FolderKanban size={13} className="text-[#0052CC]" />
                   <span>Sprint Backlog Ready</span>
                 </div>
-                <p className="text-[11px] text-[#5E6C84]">
+                <p className="text-meta text-[#5E6C84]">
                   Creates an initial backlog and allows your team members to start assigning and managing tasks immediately.
                 </p>
               </div>
@@ -1997,7 +1977,7 @@ export default function Layout({ children }) {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[#172B4D]">Delete Project Board</h3>
-                  <p className="text-[11px] text-[#5E6C84]">Permanently delete board & all sprint tasks</p>
+                  <p className="text-meta text-[#5E6C84]">Permanently delete board & all sprint tasks</p>
                 </div>
               </div>
               <button 
@@ -2017,7 +1997,7 @@ export default function Layout({ children }) {
                   <AlertCircle size={14} className="text-red-600 shrink-0" />
                   <span>Cascade Deletion Warning</span>
                 </div>
-                <p className="text-[11px] text-red-700 leading-normal">
+                <p className="text-meta text-red-700 leading-normal">
                   All associated epics, user stories, tasks, subtasks, and role assignments will be removed from the database immediately.
                 </p>
               </div>

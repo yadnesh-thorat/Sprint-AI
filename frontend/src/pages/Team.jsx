@@ -374,7 +374,7 @@ Login URL: ${window.location.origin}/login
                   Member Login Email <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail size={14} className="absolute inset-y-0 left-2.5 my-auto text-gray-400 pointer-events-none" />
+                  <Mail size={14} className="absolute inset-y-0 left-2.5 my-auto text-[#5E6C84] pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -395,13 +395,13 @@ Login URL: ${window.location.origin}/login
                   <button
                     type="button"
                     onClick={() => setNewUser({ ...newUser, password: 'SprintX@' + Math.floor(1000 + Math.random() * 9000) })}
-                    className="text-[10px] text-[#0052CC] font-bold hover:underline cursor-pointer"
+                    className="text-meta text-[#0052CC] font-bold hover:underline cursor-pointer"
                   >
                     Regenerate
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock size={14} className="absolute inset-y-0 left-2.5 my-auto text-gray-400 pointer-events-none" />
+                  <Lock size={14} className="absolute inset-y-0 left-2.5 my-auto text-[#5E6C84] pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -412,7 +412,7 @@ Login URL: ${window.location.origin}/login
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-2 flex items-center text-gray-400 hover:text-gray-600 cursor-pointer"
+                    className="absolute inset-y-0 right-2 flex items-center text-[#5E6C84] hover:text-gray-600 cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
@@ -448,7 +448,7 @@ Login URL: ${window.location.origin}/login
                       if (!isCustomRole) setNewUser(prev => ({ ...prev, role: 'CUSTOM' }));
                       else setNewUser(prev => ({ ...prev, role: 'FE' }));
                     }}
-                    className="text-[11px] font-bold text-[#0052CC] hover:underline cursor-pointer"
+                    className="text-meta font-bold text-[#0052CC] hover:underline cursor-pointer"
                   >
                     {isCustomRole ? '← Standard Roles' : '+ Custom Role'}
                   </button>
@@ -495,7 +495,7 @@ Login URL: ${window.location.origin}/login
                       className="w-full py-2 px-3 text-xs border border-blue-400 ring-2 ring-blue-100 rounded-md bg-white focus:ring-[#0052CC] text-[#172B4D]"
                       autoFocus
                     />
-                    <p className="text-[10px] text-gray-500">Enter custom specialized role code or title.</p>
+                    <p className="text-meta text-gray-500">Enter custom specialized role code or title.</p>
                   </div>
                 )}
               </div>
@@ -513,12 +513,12 @@ Login URL: ${window.location.origin}/login
                   </button>
                 ) : (
                   <div className="p-3 bg-[#FAFBFC] border border-[#DFE1E6] rounded-md space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#5E6C84]">
+                    <div className="flex items-center justify-between text-meta font-bold text-[#5E6C84]">
                       <span>Custom Field</span>
                       <button 
                         type="button" 
                         onClick={() => setShowCustomField(false)} 
-                        className="text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+                        className="text-[#5E6C84] hover:text-gray-600 text-xs cursor-pointer"
                       >
                         ✕
                       </button>
@@ -651,15 +651,15 @@ Login URL: ${window.location.origin}/login
                       <div className="text-sm font-bold text-[#172B4D] flex items-center gap-2">
                         <span>{member.name}</span>
                         {member.permission === 'LEAD' ? (
-                          <span className="text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full shadow-2xs">
+                          <span className="text-meta font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full shadow-2xs">
                             Squad Lead
                           </span>
                         ) : member.permission === 'VIEWER' ? (
-                          <span className="text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full shadow-2xs">
+                          <span className="text-meta font-bold bg-slate-50 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full shadow-2xs">
                             Viewer
                           </span>
                         ) : (
-                          <span className="text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-full shadow-2xs">
+                          <span className="text-meta font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-full shadow-2xs">
                             Developer
                           </span>
                         )}
@@ -668,16 +668,16 @@ Login URL: ${window.location.origin}/login
                         <div className="text-xs text-[#5E6C84]">{member.email}</div>
                       )}
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded border uppercase ${roleInfo.badge}`}>
+                        <span className={`text-meta font-extrabold px-2 py-0.5 rounded border uppercase ${roleInfo.badge}`}>
                           {roleInfo.label} ({member.role})
                         </span>
                         {member.customField && (
-                          <span className="text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-1.5 py-0.5 rounded">
+                          <span className="text-meta font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-1.5 py-0.5 rounded">
                             {member.customField}
                           </span>
                         )}
                         {member.custom_fields && typeof member.custom_fields === 'object' && Object.entries(member.custom_fields).map(([k, v]) => (
-                          <span key={k} className="text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-0.5 rounded">
+                          <span key={k} className="text-meta font-semibold bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-0.5 rounded">
                             {k}: {String(v)}
                           </span>
                         ))}
@@ -695,14 +695,14 @@ Login URL: ${window.location.origin}/login
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => startEdit(member)}
-                        className="p-1.5 text-gray-400 hover:text-[#0052CC] hover:bg-blue-50 rounded transition-colors cursor-pointer"
+                        className="p-1.5 text-[#5E6C84] hover:text-[#0052CC] hover:bg-blue-50 rounded transition-colors cursor-pointer"
                         title="Edit Role & Permissions"
                       >
                         <Edit3 size={15} />
                       </button>
                       <button
                         onClick={() => setDeleteTargetMember(member)}
-                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors cursor-pointer"
+                        className="p-1.5 text-[#5E6C84] hover:text-red-600 hover:bg-red-50 rounded transition-colors cursor-pointer"
                         title="Remove member"
                       >
                         <Trash2 size={15} />
@@ -719,7 +719,7 @@ Login URL: ${window.location.origin}/login
                         <Edit3 size={14} />
                         <span>Edit Role & Permissions</span>
                       </div>
-                      <button onClick={cancelEdit} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                      <button onClick={cancelEdit} className="text-[#5E6C84] hover:text-gray-600 cursor-pointer">
                         <X size={15} />
                       </button>
                     </div>
@@ -727,7 +727,7 @@ Login URL: ${window.location.origin}/login
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {/* Name */}
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                        <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                           Full Name
                         </label>
                         <input
@@ -741,7 +741,7 @@ Login URL: ${window.location.origin}/login
 
                       {/* Access Permission Level */}
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                        <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                           Permission Level
                         </label>
                         <select
@@ -757,7 +757,7 @@ Login URL: ${window.location.origin}/login
 
                       {/* Specialized Role */}
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                        <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                           Role Assignment
                         </label>
                         {!editForm.isCustomRole ? (
@@ -798,7 +798,7 @@ Login URL: ${window.location.origin}/login
                             <button
                               type="button"
                               onClick={() => setEditForm({ ...editForm, isCustomRole: false, role: 'FE' })}
-                              className="text-[10px] text-gray-500 hover:text-gray-800 px-1"
+                              className="text-meta text-gray-500 hover:text-gray-800 px-1"
                             >
                               List
                             </button>
@@ -809,7 +809,7 @@ Login URL: ${window.location.origin}/login
 
                     {/* Metadata */}
                     <div className="pt-1">
-                      <label className="block text-[10px] font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
+                      <label className="block text-meta font-bold text-[#5E6C84] uppercase tracking-wider mb-1">
                         Custom Field / Metadata (Key & Value)
                       </label>
                       <div className="grid grid-cols-2 gap-2">

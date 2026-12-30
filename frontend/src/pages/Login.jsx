@@ -123,7 +123,7 @@ export default function Login() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-[#172B4D]">Structured Breakdown</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">Automated decomposition from raw specs into epics and stories with acceptance criteria.</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Automated decomposition from raw specs into epics and stories with acceptance criteria.</div>
                 </div>
               </div>
 
@@ -133,7 +133,7 @@ export default function Login() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-[#172B4D]">Role Balancing</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">Distributes workload across FE, BE, DB, and QA roles according to sprint velocity limits.</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Distributes workload across FE, BE, DB, and QA roles according to sprint velocity limits.</div>
                 </div>
               </div>
 
@@ -142,15 +142,15 @@ export default function Login() {
                   <ShieldCheck size={13} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#172B4D]">Tenant Security</div>
-                  <div className="text-[11px] text-[#5E6C84] mt-0.5">PostgreSQL Row-Level Security ensures isolated workspace and squad data.</div>
+                  <div className="text-body font-semibold text-[#172B4D]">Workspace Security</div>
+                  <div className="text-meta text-[#5E6C84] mt-0.5">Your projects, specs, and team data stay private to your workspace.</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#DFE1E6] text-[11px] text-[#5E6C84]">
-            Protected by Supabase Auth with enterprise-grade session encryption.
+          <div className="pt-6 border-t border-[#DFE1E6] text-meta text-[#5E6C84]">
+            Protected with encrypted session authentication.
           </div>
         </div>
 
@@ -258,7 +258,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#5E6C84] hover:text-gray-600 focus:outline-none cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>

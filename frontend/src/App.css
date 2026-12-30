@@ -17,8 +17,9 @@
   background-color: #C1C7D0;
 }
 
-/* Subtle focus indicators */
-input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
-  outline: none;
+/* Accessible keyboard focus indicators */
+:is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid #0052CC;
+  outline-offset: 2px;
 }
 

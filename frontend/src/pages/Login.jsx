@@ -30,7 +30,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const { login, register } = useAuth();
+  const { login, loginDemo, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -74,45 +74,39 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFBFC] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 font-sans antialiased text-[#172B4D]">
+    <div className="min-h-screen ambient-canvas flex flex-col items-center justify-center p-4 sm:p-6 font-sans antialiased text-[#172B4D]">
       
-      {/* Top Header / Back Navigation */}
-      <div className="w-full max-w-4xl mb-4 flex items-center justify-between">
+      {/* Top Back Navigation */}
+      <div className="w-full max-w-4xl mb-4 flex items-center justify-start">
         <Link 
           to="/" 
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E6C84] hover:text-[#172B4D] transition-colors"
+          className="inline-flex items-center gap-2 text-meta font-semibold text-[#5E6C84] hover:text-[#172B4D] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Back to Home</span>
         </Link>
-
-        <Link
-          to="/board"
-          className="text-xs font-semibold text-[#0052CC] hover:underline"
-        >
-          Go to Workspace
-        </Link>
       </div>
 
-      {/* Main Container Card */}
-      <div className="w-full max-w-4xl bg-white rounded-lg border border-[#DFE1E6] shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
+      {/* Main Glass Container Card */}
+      <div className="w-full max-w-4xl ambient-glow">
+      <div className="w-full glass-panel rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
         
         {/* Left Column: Product Information & Value Props */}
-        <div className="md:col-span-5 bg-[#F4F5F7] p-8 border-b md:border-b-0 md:border-r border-[#DFE1E6] flex flex-col justify-between">
+        <div className="md:col-span-5 bg-white/45 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-slate-200/70 flex flex-col justify-between">
           <div>
-            <Link to="/" className="flex items-center gap-2.5 mb-8">
+            <Link to="/" className="flex items-center gap-2 mb-6">
               <img 
                 src={logo} 
-                className="h-7 w-7 object-contain" 
+                className="h-8 w-8 object-contain" 
                 alt="SprintX Logo" 
               />
-              <span className="text-[#172B4D] font-bold text-base tracking-tight">SprintX</span>
+              <span className="text-[#172B4D] font-bold text-title">SprintX</span>
             </Link>
 
-            <h3 className="text-base font-bold text-[#172B4D] mb-2">
+            <h3 className="text-body font-bold text-[#172B4D] mb-2">
               Agile Backlog &amp; Sprint Management
             </h3>
-            <p className="text-xs text-[#5E6C84] leading-relaxed mb-6">
+            <p className="text-meta text-[#5E6C84] leading-relaxed mb-6">
               Convert product requirement documents into epics, stories, and balanced task assignments.
             </p>
 
@@ -155,15 +149,15 @@ export default function Login() {
         </div>
 
         {/* Right Column: Authentication Form */}
-        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-          <div className="max-w-sm w-full mx-auto space-y-5">
+        <div className="md:col-span-7 bg-white/75 p-6 sm:p-8 flex flex-col justify-center">
+          <div className="max-w-sm w-full mx-auto space-y-4">
             
             {/* Header Titles */}
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-[#172B4D]">
+              <h2 className="text-title font-bold text-[#172B4D]">
                 {authMode === 'login' ? 'Sign In to Workspace' : 'Create Your Workspace Account'}
               </h2>
-              <p className="text-xs text-[#5E6C84] mt-1">
+              <p className="text-meta text-[#5E6C84] mt-1">
                 {authMode === 'login' 
                   ? 'Enter your credentials to access your sprint boards.' 
                   : 'Start planning sprints with structured requirement decomposition.'}
@@ -298,7 +292,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-2 px-4 rounded-md font-semibold text-xs text-white bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] shadow-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full mt-2 py-2.5 px-4 rounded-lg font-semibold text-body text-white bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] shadow-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -308,40 +302,22 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="text-center text-xs text-[#5E6C84]">
-              {authMode === 'login' ? (
-                <>
-                  Need an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMode('signup');
-                      setError(null);
-                    }}
-                    className="font-semibold text-[#0052CC] hover:underline cursor-pointer"
-                  >
-                    Register here
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already registered?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMode('login');
-                      setError(null);
-                    }}
-                    className="font-semibold text-[#0052CC] hover:underline cursor-pointer"
-                  >
-                    Sign in here
-                  </button>
-                </>
-              )}
-            </div>
+            {authMode === 'login' && (
+              <button
+                type="button"
+                onClick={() => {
+                  loginDemo();
+                  navigate('/board');
+                }}
+                className="w-full py-2 px-4 rounded-lg font-medium text-meta text-[#0052CC] bg-white/80 hover:bg-white border border-[#0052CC]/25 transition-colors cursor-pointer"
+              >
+                Try Live Demo (No Password)
+              </button>
+            )}
 
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

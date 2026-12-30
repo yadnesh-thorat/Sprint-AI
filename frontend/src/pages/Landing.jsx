@@ -1,906 +1,679 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  FileText, 
-  Layers, 
-  Users, 
-  CheckCircle2, 
-  ArrowRight, 
-  ShieldCheck, 
-  Database, 
-  Kanban, 
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { SpotlightPill, Magnet, ShinyText } from '../components/ReactBits';
+import {
+  FileText,
+  Layers,
+  Users,
+  CheckCircle2,
+  ArrowRight,
+  ShieldCheck,
+  Kanban,
   SlidersHorizontal,
   ChevronDown,
-  ChevronRight,
   Clock,
-  Lock,
-  GitBranch,
-  FolderKanban,
-  Globe,
-  Shield,
-  FileCheck,
-  X as CloseIcon
+  FileUp,
+  Search,
+  AlertCircle,
+  X as CloseIcon,
 } from 'lucide-react';
 import logo from '../assets/logo.png';
 
+const TRUST_ITEMS = [
+  'PDF, TXT & Markdown specs',
+  'Client-side parsing',
+  'Drag-and-drop Kanban',
+  'Role-balanced sprints',
+  'Private workspaces',
+];
+
+const PAIN_POINTS = [
+  {
+    icon: AlertCircle,
+    title: 'Long specs sit unread',
+    desc: 'PRDs and SRS PDFs get buried in drives while teams rewrite tickets manually during planning calls.',
+  },
+  {
+    icon: Users,
+    title: 'Uneven squad workload',
+    desc: 'Frontend, backend, and QA tasks pile up on one person while others finish early with no visibility.',
+  },
+  {
+    icon: Clock,
+    title: 'Hours spent splitting work',
+    desc: 'Turning a single feature section into epics, stories, subtasks, and estimates takes half a sprint.',
+  },
+];
+
+const FEATURES = [
+  {
+    icon: FileUp,
+    title: 'PDF & spec parsing',
+    desc: 'Extract clean headings, lists, and requirements directly from multi-page PDFs before ingestion.',
+  },
+  {
+    icon: Layers,
+    title: 'Structured backlog hierarchy',
+    desc: 'Organize every project into clear epics, user stories, tasks, and checklists automatically.',
+  },
+  {
+    icon: Users,
+    title: 'Role-balanced assignment',
+    desc: 'Distribute work across FE, BE, and QA engineers based on matching skills and capacity.',
+  },
+  {
+    icon: Kanban,
+    title: 'Interactive sprint board',
+    desc: 'Move tickets across TO DO, IN PROGRESS, IN REVIEW, and DONE with instant drag and drop.',
+  },
+  {
+    icon: Search,
+    title: 'Fast filters & URL sync',
+    desc: 'Filter by role or search with /. Shared board links preserve your exact filtered view.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Private workspace access',
+    desc: 'Every workspace keeps its own projects, specs, and team roster isolated from other accounts.',
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    title: 'Upload your specification',
+    desc: 'Drop a PDF, TXT, or Markdown PRD—or pick a built-in sample spec to explore right away.',
+  },
+  {
+    title: 'Generate structured backlog',
+    desc: 'SprintX breaks requirements into epics, stories, and tasks with points and role tags.',
+  },
+  {
+    title: 'Assign & ship the sprint',
+    desc: 'Track progress on your Kanban board, update subtasks, and share read-only views with stakeholders.',
+  },
+];
+
+const BENEFITS = [
+  {
+    title: 'Faster planning',
+    desc: 'Go from raw specification document to a ready sprint board in minutes instead of hours.',
+  },
+  {
+    title: 'Balanced capacity',
+    desc: 'Spot bottlenecks across roles early before deadlines slip mid-sprint.',
+  },
+  {
+    title: 'Consistent format',
+    desc: 'Every story and task follows the same clean structure, making handoffs straightforward.',
+  },
+  {
+    title: 'Zero setup friction',
+    desc: 'Open the live interactive demo instantly without a password or sign up in under a minute.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Can I try SprintX without creating an account?',
+    a: 'Yes. Click Try Demo anywhere on the page to open an interactive sandbox board immediately—no password required.',
+  },
+  {
+    q: 'What document formats are supported?',
+    a: 'You can upload PDF, TXT, and Markdown specification files, or paste raw requirement text directly into the importer.',
+  },
+  {
+    q: 'Is my workspace data kept private?',
+    a: 'Yes. Each account operates inside its own isolated workspace so projects, specs, and team rosters stay private to your team.',
+  },
+  {
+    q: 'How does role balancing work?',
+    a: 'Tasks are tagged by role (such as FE, BE, and QA) and can be assigned to matching members in your team roster.',
+  },
+];
+
 export default function Landing() {
+  const navigate = useNavigate();
+  const { loginDemo } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
-  const [activeTab, setActiveTab] = useState('board'); // 'board' or 'parser'
-  const [legalModal, setLegalModal] = useState(null); // 'privacy' | 'terms' | null
+  const [activeTab, setActiveTab] = useState('board');
+  const [legalModal, setLegalModal] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleDirectDemo = () => {
+    loginDemo();
+    setMobileMenuOpen(false);
+    navigate('/board');
+  };
 
   return (
     <div className="min-h-screen ambient-canvas text-[#172B4D] font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      
-      {/* 1. PROFESSIONAL PRODUCT NAVBAR — 8pt Grid (64px) + Layered Glass */}
-      <header className="sticky top-0 z-50 glass-bar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
-          {/* Logo Brand */}
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2 text-[#0052CC] font-bold text-title">
-              <img 
-                src={logo} 
-                className="h-8 w-8 object-contain" 
-                alt="SprintX Logo" 
-              />
+
+      {/* 01. NAVBAR — Full-width at top, morphs into floating glass pill on scroll */}
+      <div
+        className={`sticky z-50 transition-all duration-300 ease-out pointer-events-none ${
+          isScrolled ? 'top-4 px-4 sm:px-6' : 'top-0 px-0'
+        }`}
+      >
+        <SpotlightPill
+          className={`pointer-events-auto mx-auto transition-all duration-300 ease-out ${
+            isScrolled
+              ? 'max-w-5xl rounded-full glass-panel'
+              : 'max-w-full rounded-none bg-white/80 backdrop-blur-md border-b border-slate-200/70'
+          }`}
+          spotlightColor={isScrolled ? 'rgba(0, 82, 204, 0.14)' : 'rgba(0, 82, 204, 0)'}
+        >
+          <header
+            className={`mx-auto h-16 flex items-center justify-between gap-4 transition-all duration-300 ${
+              isScrolled ? 'px-4 sm:px-6 max-w-full' : 'px-4 sm:px-6 lg:px-8 max-w-7xl'
+            }`}
+          >
+            <Link to="/" className="flex items-center gap-2 text-[#0052CC] font-bold text-title shrink-0">
+              <img src={logo} className="h-8 w-8 object-contain" alt="SprintX Logo" />
               <span className="text-[#172B4D] font-bold text-title">SprintX</span>
             </Link>
 
-            {/* Desktop Nav Links (Type: Body 14px) */}
             <nav className="hidden md:flex items-center gap-6 text-body font-medium text-[#5E6C84]">
+              <a href="#showcase" className="hover:text-[#0052CC] transition-colors">Product</a>
               <a href="#features" className="hover:text-[#0052CC] transition-colors">Features</a>
-              <a href="#workflow" className="hover:text-[#0052CC] transition-colors">Workflow</a>
-              <a href="#security" className="hover:text-[#0052CC] transition-colors">Security</a>
+              <a href="#how-it-works" className="hover:text-[#0052CC] transition-colors">How It Works</a>
               <a href="#faq" className="hover:text-[#0052CC] transition-colors">FAQ</a>
             </nav>
-          </div>
 
-          {/* Action CTAs */}
-          <div className="hidden sm:flex items-center gap-4">
-            <Link 
-              to="/login" 
-              className="text-body font-medium text-[#42526E] hover:text-[#172B4D] px-4 py-2 rounded-lg transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link 
-              to="/register" 
-              className="inline-flex items-center justify-center px-4 py-2 text-body font-semibold rounded-lg bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
-            >
-              Get Started
-            </Link>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <button 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded text-xs font-semibold text-[#5E6C84] bg-slate-100 hover:bg-slate-200 border border-[#DFE1E6]"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
-
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-b border-[#DFE1E6] bg-white px-4 py-4 space-y-2 shadow-sm">
-            <a 
-              href="#features" 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="block px-3 py-2 rounded text-xs font-medium text-[#172B4D] hover:bg-slate-50"
-            >
-              Features
-            </a>
-            <a 
-              href="#workflow" 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="block px-3 py-2 rounded text-xs font-medium text-[#172B4D] hover:bg-slate-50"
-            >
-              Workflow
-            </a>
-            <a 
-              href="#security" 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="block px-3 py-2 rounded text-xs font-medium text-[#172B4D] hover:bg-slate-50"
-            >
-              Security
-            </a>
-            <a 
-              href="#faq" 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="block px-3 py-2 rounded text-xs font-medium text-[#172B4D] hover:bg-slate-50"
-            >
-              FAQ
-            </a>
-            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
-              <Link 
-                to="/login" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2 rounded-md text-xs font-semibold text-[#42526E] border border-[#DFE1E6] hover:bg-slate-50"
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleDirectDemo}
+                className="inline-flex items-center justify-center px-4 py-2 text-body font-semibold rounded-full bg-white/80 hover:bg-white text-[#0052CC] border border-[#0052CC]/25 transition-colors cursor-pointer"
+                title="Open live interactive demo without a password"
               >
-                Sign In
+                <ShinyText>Try Demo</ShinyText>
+              </button>
+              <Link
+                to="/login"
+                className="text-body font-medium text-[#42526E] hover:text-[#172B4D] px-3 py-2 rounded-full transition-colors"
+              >
+                Login
               </Link>
-              <Link 
-                to="/register" 
+              <Magnet strength={0.18}>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center px-4 py-2 text-body font-semibold rounded-full bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
+                >
+                  Get Started
+                </Link>
+              </Magnet>
+            </div>
+
+            <div className="sm:hidden flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDirectDemo}
+                className="px-3 py-1.5 rounded-full text-meta font-semibold bg-[#0052CC]/10 text-[#0052CC] border border-[#0052CC]/25 cursor-pointer"
+              >
+                Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="px-3 py-1.5 rounded-full text-meta font-semibold text-[#5E6C84] bg-white/80 hover:bg-white border border-slate-200 cursor-pointer"
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? 'Close' : 'Menu'}
+              </button>
+            </div>
+          </header>
+        </SpotlightPill>
+
+        {mobileMenuOpen && (
+          <div className="pointer-events-auto sm:hidden max-w-5xl mx-auto mt-2 rounded-2xl glass-panel px-4 py-4 space-y-2">
+            {[
+              ['#showcase', 'Product'],
+              ['#features', 'Features'],
+              ['#how-it-works', 'How It Works'],
+              ['#faq', 'FAQ'],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2 rounded-md text-xs font-semibold bg-[#0052CC] text-white hover:bg-[#0747A6]"
+                className="block px-4 py-2 rounded-lg text-body font-medium text-[#172B4D] hover:bg-black/5"
+              >
+                {label}
+              </a>
+            ))}
+            <div className="pt-2 border-t border-slate-200/70 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleDirectDemo}
+                className="w-full text-center py-2 rounded-full text-body font-semibold bg-white text-[#0052CC] border border-[#0052CC]/30 cursor-pointer"
+              >
+                Try Live Demo
+              </button>
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2 rounded-full text-body font-medium text-[#42526E] border border-[#DFE1E6] hover:bg-slate-50"
+              >
+                Login
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2 rounded-full text-body font-semibold bg-[#0052CC] text-white hover:bg-[#0747A6]"
               >
                 Get Started
               </Link>
             </div>
           </div>
         )}
-      </header>
+      </div>
 
-      {/* 2. PRODUCT HERO SECTION — Ambient Light + 4 Font Sizes + 8pt Grid */}
-      <section className="pt-12 pb-16 sm:pt-16 sm:pb-24 bg-transparent border-b border-white/60 overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center ambient-glow">
-
-          {/* Product Category Label (Type: Meta 12px) */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-[#5E6C84] text-meta font-semibold mb-6">
-            <span className="w-2 h-2 rounded-full bg-[#0052CC]" />
-            <span>Agile Sprint Planning &amp; Backlog Management</span>
-          </div>
-
-          {/* Primary Headline (Type: Display 32px) */}
-          <h1 className="text-display font-bold text-[#172B4D] max-w-4xl mx-auto">
-            Convert Software Specifications into Structured Agile Sprints
+      {/* 02. HERO SECTION */}
+      <section className="pt-12 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="max-w-5xl mx-auto text-center ambient-glow">
+          <h1 className="text-display font-bold text-[#172B4D] max-w-3xl mx-auto">
+            Turn Software Specifications into Structured Agile Sprints
           </h1>
-
-          {/* Clear, Human Subtitle (Type: Body 14px) */}
-          <p className="mt-6 text-body text-[#5E6C84] max-w-2xl mx-auto">
-            Upload Software Requirement Specifications (SRS) or PRDs. SprintX breaks down features into epics, user stories, and subtasks, then balances work across engineering roles based on sprint capacity.
+          <p className="mt-4 text-body text-[#5E6C84] max-w-2xl mx-auto">
+            Upload PRDs or SRS documents. SprintX organizes features into epics, user stories, and role-balanced tasks on a clean Kanban board.
           </p>
-
-          {/* Action CTAs */}
-          <div className="mt-8 flex items-center justify-center">
-            <Link 
-              to="/register" 
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-sm bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white shadow-xs transition-colors"
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/register"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0052CC] hover:bg-[#0747A6] text-white text-body font-semibold shadow-xs transition-colors"
             >
-              <span>Import Requirements Document</span>
-              <ArrowRight size={14} />
+              <span>Get Started Free</span>
+              <ArrowRight size={16} />
             </Link>
+            <button
+              type="button"
+              onClick={handleDirectDemo}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full glass-card text-[#172B4D] hover:text-[#0052CC] text-body font-semibold transition-colors cursor-pointer"
+            >
+              <span>Watch Live Demo</span>
+            </button>
           </div>
-
-          {/* Key Capabilities */}
-          <div className="mt-12 pt-8 border-t border-slate-200/70 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
-            <div className="p-4 glass-card rounded-lg">
-              <div className="text-body font-semibold text-[#172B4D]">PDF Parsing</div>
-              <div className="text-meta text-[#5E6C84] mt-1">Extracts requirements from 50+ page specs locally</div>
-            </div>
-            <div className="p-4 glass-card rounded-lg">
-              <div className="text-body font-semibold text-[#172B4D]">Role Balancing</div>
-              <div className="text-meta text-[#5E6C84] mt-1">Distributes work across FE, BE, and QA</div>
-            </div>
-            <div className="p-4 glass-card rounded-lg">
-              <div className="text-body font-semibold text-[#172B4D]">Sprint Sizing</div>
-              <div className="text-meta text-[#5E6C84] mt-1">Story points with acceptance criteria</div>
-            </div>
-            <div className="p-4 glass-card rounded-lg">
-              <div className="text-body font-semibold text-[#172B4D]">Workspace Isolation</div>
-              <div className="text-meta text-[#5E6C84] mt-1">Private data access scoped to your account</div>
-            </div>
-          </div>
-
         </div>
       </section>
 
-      {/* 3. REAL PRODUCT PREVIEW INTERFACE */}
-      <section className="py-12 sm:py-16 bg-[#F4F5F7] border-b border-[#DFE1E6]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#172B4D]">Built for Modern Engineering Squads</h2>
-            <p className="text-xs sm:text-sm text-[#5E6C84] mt-1.5">
-              An interactive Kanban board that automatically organizes generated tasks into standard agile workflows.
+      {/* 03. TRUST / BUILT-IN CAPABILITIES (Genuine facts only) */}
+      <section className="border-y border-slate-200/70 bg-white/50 py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-meta font-semibold text-[#5E6C84]">
+          {TRUST_ITEMS.map((item) => (
+            <span key={item} className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} className="text-[#0052CC]" />
+              {item}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* 04. PROBLEM WE SOLVE */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-8">
+            <h2 className="text-title font-bold text-[#172B4D]">
+              Why sprint planning slows teams down
+            </h2>
+            <p className="text-body text-[#5E6C84] mt-2">
+              Most teams still copy requirements from PDFs into tickets by hand before every sprint.
             </p>
           </div>
-
-          {/* Product UI Mockup / Interactive Shell */}
-          <div className="bg-white rounded-lg border border-[#DFE1E6] shadow-sm overflow-hidden">
-            
-            {/* Board Header Bar */}
-            <div className="px-4 py-3 border-b border-[#DFE1E6] bg-[#FAFBFC] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#172B4D]">Sprint 14: Payment Infrastructure</span>
-                <span className="text-meta font-semibold text-[#006644] bg-[#E3FCEF] border border-[#ABF5D1] px-2 py-0.5 rounded">Active Sprint</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-[#5E6C84]">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-[#172B4D]">Progress:</span>
-                  <div className="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#006644] w-3/4" />
-                  </div>
-                  <span className="font-semibold text-[#006644]">12/16 done</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Simulated 4-Column Board */}
-            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#F4F5F7]">
-              
-              {/* Column 1: TO DO */}
-              <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
-                <div className="flex items-center justify-between px-1 text-xs font-bold text-[#42526E]">
-                  <span>TO DO</span>
-                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">2</span>
-                </div>
-                
-                <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
-                  <div className="text-xs font-medium text-[#172B4D]">Add webhook signature verification filter</div>
-                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
-                    <span className="font-semibold text-[#0052CC]">SPX-104</span>
-                    <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">BE · 5 pts</span>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
-                  <div className="text-xs font-medium text-[#172B4D]">Write Cypress integration tests for checkout modal</div>
-                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
-                    <span className="font-semibold text-[#0052CC]">SPX-105</span>
-                    <span className="bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">QA · 3 pts</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 2: IN PROGRESS */}
-              <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
-                <div className="flex items-center justify-between px-1 text-xs font-bold text-[#0052CC]">
-                  <span>IN PROGRESS</span>
-                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
-                </div>
-
-                <div className="bg-white rounded-md p-2.5 border border-[#4C9AFF] shadow-xs space-y-2">
-                  <div className="text-xs font-medium text-[#172B4D]">Implement payment intent retry backoff queue</div>
-                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
-                    <span className="font-semibold text-[#0052CC]">SPX-102</span>
-                    <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-bold">BE · 8 pts</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 3: IN REVIEW */}
-              <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
-                <div className="flex items-center justify-between px-1 text-xs font-bold text-[#974F00]">
-                  <span>IN REVIEW</span>
-                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">1</span>
-                </div>
-
-                <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs space-y-2">
-                  <div className="text-xs font-medium text-[#172B4D]">Construct checkout confirmation modal &amp; fee banner</div>
-                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
-                    <span className="font-semibold text-[#0052CC]">SPX-101</span>
-                    <span className="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold">FE · 5 pts</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 4: DONE */}
-              <div className="bg-[#EBECF0]/70 rounded-md p-2.5 border border-[#DFE1E6] space-y-2">
-                <div className="flex items-center justify-between px-1 text-xs font-bold text-[#006644]">
-                  <span>DONE</span>
-                  <span className="bg-white text-[#5E6C84] text-meta px-1.5 py-0.5 rounded border border-[#DFE1E6]">3</span>
-                </div>
-
-                <div className="bg-white rounded-md p-2.5 border border-[#DFE1E6] shadow-xs opacity-90 space-y-2">
-                  <div className="text-xs font-medium text-[#5E6C84] line-through">Schema migration for customer transactions table</div>
-                  <div className="flex items-center justify-between text-meta text-[#5E6C84] pt-1 border-t border-slate-100">
-                    <span className="font-semibold text-[#5E6C84]">SPX-098</span>
-                    <span className="bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded font-bold">DB · 5 pts</span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* 4. CAPABILITIES / FEATURES GRID */}
-      <section id="features" className="py-14 sm:py-20 bg-white border-b border-[#DFE1E6]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#172B4D]">Designed for Practical Engineering Teams</h2>
-            <p className="text-xs sm:text-sm text-[#5E6C84] mt-2">
-              No bloated buzzwords or synthetic fluff. Just straightforward tools to convert documentation into sprint-ready tasks.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-blue-50 border border-blue-200 text-[#0052CC] flex items-center justify-center mb-3">
-                <FileText size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Document Text Extraction</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Extracts raw text from PDF, Markdown, and TXT specifications on the client side to avoid sending heavy binaries over the network.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center mb-3">
-                <Users size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Role &amp; Capacity Balancer</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Distributes tasks between Frontend, Backend, Database, and QA roles while respecting velocity limits so developers are not overloaded.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mb-3">
-                <CheckCircle2 size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Acceptance Criteria</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Generates verifiable Given/When/Then acceptance criteria for each user story to prevent scope ambiguity during code review.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mb-3">
-                <SlidersHorizontal size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Fibonacci Points Estimation</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Estimates relative technical complexity (1, 2, 3, 5, 8) based on database changes, API contracts, and user interface state.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-blue-50 border border-blue-200 text-[#0052CC] flex items-center justify-center mb-3">
-                <Kanban size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Live Drag-and-Drop Board</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                A lightweight Kanban interface with instant status updates, task filtering by role, and inline subtask completion.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2 hover:border-[#4C9AFF] transition-colors">
-              <div className="w-8 h-8 rounded bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center mb-3">
-                <ShieldCheck size={16} />
-              </div>
-              <h3 className="text-sm font-bold text-[#172B4D]">Isolated Workspace Data</h3>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Every tenant is protected by PostgreSQL Row-Level Security. Workspace data is never used to train public foundation models.
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* 5. WORKFLOW STEPS */}
-      <section id="workflow" className="py-14 sm:py-20 bg-[#F4F5F7] border-b border-[#DFE1E6]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#172B4D]">How Sprint Planning Works</h2>
-            <p className="text-xs sm:text-sm text-[#5E6C84] mt-1.5">
-              From raw specification document to actionable sprint tickets in four clear steps.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
-              <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">1</div>
-              <h3 className="text-xs font-bold text-[#172B4D]">Upload Document</h3>
-              <p className="text-meta text-[#5E6C84] leading-relaxed">
-                Select your SRS document, PRD, or paste raw architectural specifications into the workspace.
-              </p>
-            </div>
-
-            <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
-              <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">2</div>
-              <h3 className="text-xs font-bold text-[#172B4D]">Decompose Requirements</h3>
-              <p className="text-meta text-[#5E6C84] leading-relaxed">
-                The engine breaks down the spec into hierarchical epics, user stories, and subtasks with acceptance criteria.
-              </p>
-            </div>
-
-            <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
-              <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">3</div>
-              <h3 className="text-xs font-bold text-[#172B4D]">Balance Workload</h3>
-              <p className="text-meta text-[#5E6C84] leading-relaxed">
-                Tasks are matched to engineers according to their specialization (FE, BE, QA) without exceeding velocity limits.
-              </p>
-            </div>
-
-            <div className="p-4 bg-white rounded-md border border-[#DFE1E6] shadow-xs space-y-2">
-              <div className="w-6 h-6 rounded bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">4</div>
-              <h3 className="text-xs font-bold text-[#172B4D]">Execute on Board</h3>
-              <p className="text-meta text-[#5E6C84] leading-relaxed">
-                Track status across To Do, In Progress, In Review, and Done with live database persistence.
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 6. SECURITY SECTION */}
-      <section id="security" className="py-14 sm:py-20 bg-white border-b border-[#DFE1E6]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#172B4D]">Data Privacy &amp; Access Controls</h2>
-            <p className="text-xs sm:text-sm text-[#5E6C84] mt-1.5">
-              Built with industry-standard practices to ensure your proprietary product plans remain private.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2">
-              <div className="text-xs font-bold text-[#172B4D] flex items-center gap-1.5">
-                <Lock size={14} className="text-[#0052CC]" />
-                <span>AES-256 &amp; TLS 1.3</span>
-              </div>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                All data is encrypted in transit and at rest using standard cryptographic algorithms.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2">
-              <div className="text-xs font-bold text-[#172B4D] flex items-center gap-1.5">
-                <Database size={14} className="text-[#0052CC]" />
-                <span>PostgreSQL RLS</span>
-              </div>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Row-Level Security guarantees that each workspace and team roster is isolated at the database layer.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-md border border-[#DFE1E6] bg-[#FAFBFC] space-y-2">
-              <div className="text-xs font-bold text-[#172B4D] flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-[#0052CC]" />
-                <span>Stateless Sessions</span>
-              </div>
-              <p className="text-xs text-[#5E6C84] leading-relaxed">
-                Requirements are processed in isolated requests. Your document content is never retained to train public models.
-              </p>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 7. FAQ */}
-      <section id="faq" className="py-14 sm:py-20 bg-[#F4F5F7] border-b border-[#DFE1E6]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#172B4D]">Frequently Asked Questions</h2>
-          </div>
-
-          <div className="space-y-2.5">
-            {[
-              {
-                q: "What document formats are supported?",
-                a: "SprintX accepts PDF files, Markdown (.md), and plain text (.txt). You can also paste specification text directly into the web interface."
-              },
-              {
-                q: "How does role-based capacity allocation work?",
-                a: "You define your engineering roster with roles (Frontend, Backend, Database, QA, DevOps) and assign each member a maximum story point velocity. When breaking down a document, tasks are allocated to match member specializations without exceeding point limits."
-              },
-              {
-                q: "Can I manually edit generated stories and story points?",
-                a: "Yes. Every epic, user story description, acceptance criteria, estimate, and assignee can be adjusted or reallocated directly on the Kanban board."
-              },
-              {
-                q: "Is my technical specification data stored securely?",
-                a: "Yes. Data is protected with PostgreSQL Row-Level Security on Supabase. Unauthenticated requests receive 0 rows, and each team's records are accessible only by authenticated workspace members."
-              }
-            ].map((item, idx) => (
-              <div key={idx} className="bg-white border border-[#DFE1E6] rounded-md overflow-hidden">
-                <button
-                  onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                  className="w-full px-4 py-3 text-left font-semibold text-[#172B4D] text-xs sm:text-sm flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
-                >
-                  <span>{item.q}</span>
-                  <span className="text-xs text-[#5E6C84]">
-                    {openFaqIndex === idx ? "−" : "+"}
-                  </span>
-                </button>
-                {openFaqIndex === idx && (
-                  <div className="px-4 pb-3.5 text-xs text-[#5E6C84] leading-relaxed border-t border-slate-100 pt-2.5">
-                    {item.a}
-                  </div>
-                )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {PAIN_POINTS.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="glass-card rounded-xl p-6">
+                <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                  <Icon size={16} />
+                </span>
+                <h3 className="text-body font-semibold text-[#172B4D]">{title}</h3>
+                <p className="text-meta text-[#5E6C84] mt-2 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* 8. CALL TO ACTION */}
-      <section className="py-14 sm:py-16 bg-white border-b border-[#DFE1E6]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="p-8 sm:p-10 bg-slate-50 rounded-lg border border-[#DFE1E6] space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#172B4D]">
-              Streamline Your Next Sprint Planning
+      {/* 05. KEY FEATURES */}
+      <section id="features" className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-8">
+            <h2 className="text-title font-bold text-[#172B4D]">
+              Everything needed to run a sprint
             </h2>
-            <p className="text-xs sm:text-sm text-[#5E6C84] max-w-lg mx-auto">
-              Import your requirement specification and review a structured, capacity-balanced agile board in minutes.
+            <p className="text-body text-[#5E6C84] mt-2">
+              Focused tools for turning written requirements into balanced engineering work.
             </p>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/register"
-                className="w-full sm:w-auto px-5 py-2.5 bg-[#0052CC] hover:bg-[#0747A6] text-white font-semibold rounded-md text-xs sm:text-sm shadow-xs transition-colors"
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {FEATURES.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="glass-card rounded-xl p-6">
+                <span className="w-8 h-8 rounded-lg bg-[#DEEBFF] text-[#0052CC] flex items-center justify-center mb-4">
+                  <Icon size={16} />
+                </span>
+                <h3 className="text-body font-semibold text-[#172B4D]">{title}</h3>
+                <p className="text-meta text-[#5E6C84] mt-2 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 06. HOW IT WORKS */}
+      <section id="how-it-works" className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70 bg-white/40">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-8">
+            <h2 className="text-title font-bold text-[#172B4D]">
+              How SprintX works
+            </h2>
+            <p className="text-body text-[#5E6C84] mt-2">
+              Three steps from raw requirement doc to active sprint board.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {WORKFLOW_STEPS.map((step, idx) => (
+              <div key={step.title} className="glass-card rounded-xl p-6">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0052CC] text-white text-meta font-semibold mb-4">
+                  {idx + 1}
+                </span>
+                <h3 className="text-body font-semibold text-[#172B4D]">{step.title}</h3>
+                <p className="text-meta text-[#5E6C84] mt-2 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 07. PRODUCT SHOWCASE */}
+      <section id="showcase" className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-title font-bold text-[#172B4D]">
+                See the workspace in action
+              </h2>
+              <p className="text-body text-[#5E6C84] mt-1">
+                Switch between the sprint board and spec parser preview, or open the live demo.
+              </p>
+            </div>
+            <div className="inline-flex p-1 rounded-lg bg-slate-200/70 border border-slate-200 self-start">
+              <button
+                type="button"
+                onClick={() => setActiveTab('board')}
+                className={`px-4 py-1.5 rounded-md text-meta font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'board' ? 'bg-white text-[#0052CC] shadow-xs' : 'text-[#5E6C84]'
+                }`}
               >
-                Create Workspace
-              </Link>
-              <Link
-                to="/login"
-                className="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-slate-50 text-[#42526E] font-semibold rounded-md text-xs sm:text-sm border border-[#DFE1E6] transition-colors"
+                Sprint Board
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('parser')}
+                className={`px-4 py-1.5 rounded-md text-meta font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'parser' ? 'bg-white text-[#0052CC] shadow-xs' : 'text-[#5E6C84]'
+                }`}
               >
-                Sign In
-              </Link>
+                Spec Parser
+              </button>
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-2xl p-4 sm:p-6">
+            {activeTab === 'board' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { label: 'TO DO', dot: 'bg-[#5E6C84]', items: ['Webhook failure recovery', 'Workspace rate limits'] },
+                  { label: 'IN PROGRESS', dot: 'bg-[#0052CC]', items: ['Responsive checkout form', 'Merchant audit log table'] },
+                  { label: 'IN REVIEW', dot: 'bg-[#FFAB00]', items: ['Idempotent payment API'] },
+                  { label: 'DONE', dot: 'bg-[#36B37E]', items: ['Receipt PDF export'] },
+                ].map((col) => (
+                  <div key={col.label} className="rounded-xl bg-white/55 border border-white/80 p-3 space-y-2">
+                    <div className="flex items-center justify-between text-meta font-semibold text-[#172B4D] px-1">
+                      <span className="inline-flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${col.dot}`} />
+                        {col.label}
+                      </span>
+                      <span className="text-[#5E6C84]">{col.items.length}</span>
+                    </div>
+                    {col.items.map((item) => (
+                      <div key={item} className="glass-card rounded-lg p-3 text-body font-medium text-[#172B4D]">
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-xl bg-white/75 border border-slate-200/80 p-4">
+                  <div className="inline-flex items-center gap-2 text-meta font-semibold text-[#5E6C84] mb-2">
+                    <FileText size={14} className="text-[#0052CC]" />
+                    <span>Input Specification</span>
+                  </div>
+                  <p className="text-meta text-[#42526E] leading-relaxed font-mono">
+                    # Checkout Flow{'\n'}
+                    - Support card and UPI payments{'\n'}
+                    - Retry safely with idempotency keys{'\n'}
+                    - Export GST receipt PDFs
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white/75 border border-slate-200/80 p-4 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-meta font-semibold text-[#5E6C84] mb-2">
+                    <SlidersHorizontal size={14} className="text-[#0052CC]" />
+                    <span>Generated Backlog</span>
+                  </div>
+                  {['Build responsive checkout form (FE)', 'Add idempotent payment API (BE)', 'Verify webhook recovery (QA)'].map((row) => (
+                    <div key={row} className="px-3 py-2 rounded-lg bg-[#F4F6FA] border border-slate-200/70 text-meta font-medium text-[#172B4D]">
+                      {row}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={handleDirectDemo}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0052CC] hover:bg-[#0747A6] text-white text-meta font-semibold transition-colors cursor-pointer"
+              >
+                <span>Open Interactive Demo</span>
+                <ArrowRight size={14} />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 9. ENTERPRISE FOOTER */}
-      <footer className="bg-white border-t border-[#DFE1E6] pt-14 pb-12 text-xs text-[#5E6C84]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Main Footer Navigation Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-[#EBECF0]">
-            
-            {/* Column 1: Brand & Operational Status (spans 2 cols on lg) */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <img src={logo} className="h-7 w-7 object-contain" alt="SprintX Logo" />
-                <span className="font-bold text-base text-[#172B4D] tracking-tight">SprintX</span>
-                <span className="text-meta font-semibold bg-blue-50 text-[#0052CC] border border-blue-200 px-2 py-0.5 rounded">
-                  Enterprise Agile
-                </span>
+      {/* 08. BENEFITS / WHY CHOOSE US */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70 bg-white/40">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-8">
+            <h2 className="text-title font-bold text-[#172B4D]">
+              Why teams choose SprintX
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {BENEFITS.map((item) => (
+              <div key={item.title} className="glass-card rounded-xl p-6">
+                <h3 className="text-body font-semibold text-[#172B4D]">{item.title}</h3>
+                <p className="text-meta text-[#5E6C84] mt-2 leading-relaxed">{item.desc}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <p className="text-xs text-[#5E6C84] max-w-sm leading-relaxed">
-                Autonomous requirement decomposition and agile sprint planning system. Convert raw specifications, PRDs, and RFCs into structured epics, user stories, and role-balanced sprint backlogs.
-              </p>
-
-              <div className="text-meta text-[#5E6C84] flex items-center gap-2 pt-1">
-                <ShieldCheck size={14} className="text-[#0052CC]" />
-                <span>Private workspace isolation enabled</span>
-              </div>
-            </div>
-
-            {/* Column 2: Platform Architecture */}
-            <div>
-              <div className="font-bold text-[#172B4D] text-xs uppercase tracking-wider mb-3.5">
-                Platform
-              </div>
-              <ul className="space-y-2.5">
-                <li>
-                  <Link to="/board" className="hover:text-[#0052CC] transition-colors">Sprint Kanban Board</Link>
-                </li>
-                <li>
-                  <Link to="/upload" className="hover:text-[#0052CC] transition-colors">Client-Side SRS Parser</Link>
-                </li>
-                <li>
-                  <Link to="/team" className="hover:text-[#0052CC] transition-colors">Role Capacity Allocator</Link>
-                </li>
-                <li>
-                  <a href="#workflow" className="hover:text-[#0052CC] transition-colors">Decomposition Engine</a>
-                </li>
-                <li>
-                  <a href="#features" className="hover:text-[#0052CC] transition-colors">Multi-Key AI Gateway</a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Security & Governance */}
-            <div>
-              <div className="font-bold text-[#172B4D] text-xs uppercase tracking-wider mb-3.5">
-                Security &amp; Trust
-              </div>
-              <ul className="space-y-2.5">
-                <li>
-                  <a href="#security" className="hover:text-[#0052CC] transition-colors">Tenant Isolation (RLS)</a>
-                </li>
-                <li>
-                  <a href="#security" className="hover:text-[#0052CC] transition-colors">Zero-Token Ingestion</a>
-                </li>
-                <li>
-                  <a href="#security" className="hover:text-[#0052CC] transition-colors">Multi-Key Failover</a>
-                </li>
-                <li>
-                  <Link to="/admin" className="hover:text-[#0052CC] transition-colors">Super Admin Control Plane</Link>
-                </li>
-                <li>
-                  <span className="text-[#172B4D] font-medium flex items-center gap-1">
-                    <CheckCircle2 size={12} className="text-emerald-600" />
-                    <span>No AI Model Training</span>
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 4: Legal & Policies */}
-            <div>
-              <div className="font-bold text-[#172B4D] text-xs uppercase tracking-wider mb-3.5">
-                Legal &amp; Compliance
-              </div>
-              <ul className="space-y-2.5">
-                <li>
-                  <button 
+      {/* 09. FAQ */}
+      <section id="faq" className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-title font-bold text-[#172B4D] mb-6">
+            Frequently asked questions
+          </h2>
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={item.q} className="glass-card rounded-xl overflow-hidden">
+                  <button
                     type="button"
-                    onClick={() => setLegalModal('privacy')}
-                    className="hover:text-[#0052CC] text-left transition-colors font-medium text-[#172B4D] flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    aria-expanded={isOpen}
                   >
-                    <span>Privacy Policy</span>
-                    <span className="text-meta bg-slate-100 text-slate-600 px-1 py-0.2 rounded font-semibold border border-slate-200">GDPR</span>
+                    <span className="text-body font-semibold text-[#172B4D]">{item.q}</span>
+                    <ChevronDown
+                      size={16}
+                      className={`text-[#5E6C84] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    />
                   </button>
-                </li>
-                <li>
-                  <button 
-                    type="button"
-                    onClick={() => setLegalModal('terms')}
-                    className="hover:text-[#0052CC] text-left transition-colors font-medium text-[#172B4D] cursor-pointer"
-                  >
-                    Terms of Service
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    type="button"
-                    onClick={() => setLegalModal('privacy')}
-                    className="hover:text-[#0052CC] text-left transition-colors cursor-pointer"
-                  >
-                    Data Processing Agreement
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    type="button"
-                    onClick={() => setLegalModal('terms')}
-                    className="hover:text-[#0052CC] text-left transition-colors cursor-pointer"
-                  >
-                    Acceptable Use Guidelines
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    type="button"
-                    onClick={() => setLegalModal('privacy')}
-                    className="hover:text-[#0052CC] text-left transition-colors cursor-pointer"
-                  >
-                    Cookie Preferences
-                  </button>
-                </li>
-              </ul>
-            </div>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-meta text-[#5E6C84] leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
+      {/* 11. FINAL CTA */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70">
+        <div className="max-w-4xl mx-auto glass-panel rounded-2xl p-8 sm:p-12 text-center ambient-glow">
+          <h2 className="text-display font-bold text-[#172B4D]">
+            Ready to plan your next sprint?
+          </h2>
+          <p className="text-body text-[#5E6C84] mt-3 max-w-xl mx-auto">
+            Create a free workspace or explore the interactive demo board right now.
+          </p>
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/register"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0052CC] hover:bg-[#0747A6] text-white text-body font-semibold transition-colors"
+            >
+              <span>Get Started Free</span>
+              <ArrowRight size={16} />
+            </Link>
+            <button
+              type="button"
+              onClick={handleDirectDemo}
+              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/80 hover:bg-white text-[#172B4D] border border-slate-200 text-body font-semibold transition-colors cursor-pointer"
+            >
+              Try Demo
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. FOOTER */}
+      <footer className="border-t border-slate-200/70 bg-white/60 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <div className="col-span-2 sm:col-span-1 space-y-3">
+            <Link to="/" className="flex items-center gap-2">
+              <img src={logo} className="h-7 w-7 object-contain" alt="SprintX Logo" />
+              <span className="font-bold text-title text-[#172B4D]">SprintX</span>
+            </Link>
+            <p className="text-meta text-[#5E6C84] leading-relaxed">
+              Structured sprint planning and backlog management for software teams.
+            </p>
           </div>
 
-          {/* Sub-Footer Copyright & Quick Links */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-meta text-[#5E6C84]">
-            <div>
-              &copy; {new Date().getFullYear()} SprintX Technologies Inc. All rights reserved.
-            </div>
-
-            <div className="flex items-center flex-wrap gap-4">
-              <button 
-                type="button"
-                onClick={() => setLegalModal('privacy')}
-                className="hover:text-[#0052CC] transition-colors cursor-pointer"
-              >
-                Privacy Policy
-              </button>
-              <span>&bull;</span>
-              <button 
-                type="button"
-                onClick={() => setLegalModal('terms')}
-                className="hover:text-[#0052CC] transition-colors cursor-pointer"
-              >
-                Terms of Service
-              </button>
-              <span>&bull;</span>
-              <a href="#security" className="hover:text-[#0052CC] transition-colors">
-                Security Overview
-              </a>
-              <span>&bull;</span>
-              <Link to="/login" className="hover:text-[#0052CC] font-semibold text-[#172B4D] transition-colors">
-                Workspace Portal
-              </Link>
-            </div>
+          <div>
+            <div className="text-meta font-semibold text-[#172B4D] mb-3">Product</div>
+            <ul className="space-y-2 text-meta text-[#5E6C84]">
+              <li><a href="#showcase" className="hover:text-[#0052CC]">Showcase</a></li>
+              <li><a href="#features" className="hover:text-[#0052CC]">Features</a></li>
+              <li><a href="#how-it-works" className="hover:text-[#0052CC]">How It Works</a></li>
+              <li><a href="#faq" className="hover:text-[#0052CC]">FAQ</a></li>
+            </ul>
           </div>
 
+          <div>
+            <div className="text-meta font-semibold text-[#172B4D] mb-3">Workspace</div>
+            <ul className="space-y-2 text-meta text-[#5E6C84]">
+              <li>
+                <button type="button" onClick={handleDirectDemo} className="hover:text-[#0052CC] cursor-pointer">
+                  Live Demo
+                </button>
+              </li>
+              <li><Link to="/login" className="hover:text-[#0052CC]">Login</Link></li>
+              <li><Link to="/register" className="hover:text-[#0052CC]">Get Started</Link></li>
+              <li><a href="#faq" className="hover:text-[#0052CC]">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div className="text-meta font-semibold text-[#172B4D] mb-3">Legal</div>
+            <ul className="space-y-2 text-meta text-[#5E6C84]">
+              <li>
+                <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-[#0052CC] cursor-pointer">
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-[#0052CC] cursor-pointer">
+                  Terms of Service
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-meta text-[#5E6C84]">
+          <span>&copy; {new Date().getFullYear()} SprintX. All rights reserved.</span>
+          <span>Private workspace isolation enabled</span>
         </div>
       </footer>
 
-      {/* 10. LEGAL & COMPLIANCE MODAL (PRIVACY POLICY & TERMS OF SERVICE) */}
+      {/* LEGAL MODAL */}
       {legalModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#DFE1E6] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
-            
-            {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-[#EBECF0] flex items-center justify-between bg-white flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0052CC] flex items-center justify-center font-bold">
-                  {legalModal === 'privacy' ? <ShieldCheck size={18} /> : <FileCheck size={18} />}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#172B4D]">
-                    {legalModal === 'privacy' ? 'SprintX Privacy Policy' : 'SprintX Terms of Service'}
-                  </h3>
-                  <p className="text-meta text-[#5E6C84]">
-                    Last updated: October 2026 &bull; Strict Zero-Trust Enterprise Standards
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Switcher Pills */}
-                <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setLegalModal('privacy')}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-                      legalModal === 'privacy' ? 'bg-white text-[#0052CC] shadow-2xs' : 'text-[#5E6C84] hover:text-[#172B4D]'
-                    }`}
-                  >
-                    Privacy
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLegalModal('terms')}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-                      legalModal === 'terms' ? 'bg-white text-[#0052CC] shadow-2xs' : 'text-[#5E6C84] hover:text-[#172B4D]'
-                    }`}
-                  >
-                    Terms
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setLegalModal(null)}
-                  className="p-1 rounded-lg text-[#5E6C84] hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer ml-1"
-                >
-                  <CloseIcon size={18} />
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Content (Scrollable) */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6 text-xs text-[#172B4D] leading-relaxed">
-              
-              {/* PRIVACY POLICY CONTENT */}
-              {legalModal === 'privacy' && (
-                <div className="space-y-5">
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">1. Commitment to Enterprise Privacy &amp; Confidentiality</h4>
-                    <p className="text-[#5E6C84]">
-                      SprintX Technologies Inc. ("SprintX", "we", "us") builds developer infrastructure for agile sprint planning. We recognize that Software Requirement Specifications (SRS), Product Requirement Documents (PRDs), and sprint backlog allocations represent mission-critical intellectual property. This Privacy Policy details our technical measures for data isolation and protection.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5 bg-blue-50/60 p-3.5 rounded-lg border border-blue-100">
-                    <h4 className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                      <ShieldCheck size={14} className="text-[#0052CC]" />
-                      <span>2. Zero AI Training Directive (Strict Guarantee)</span>
-                    </h4>
-                    <p className="text-blue-900/80">
-                      SprintX enforces an absolute Zero-Training policy. Any technical specifications, user story descriptions, acceptance criteria, or code requirements processed through our AI decomposition engines are <strong>NEVER used to train, fine-tune, or improve public or commercial Large Language Models</strong>. All inference occurs ephemerally under zero data retention enterprise agreements.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">3. Client-Side Document Structuring</h4>
-                    <p className="text-[#5E6C84]">
-                      Unlike legacy cloud processors that upload entire multi-megabyte PDF files to remote servers, SprintX executes document parsing directly in your web browser via <code>pdfjs-dist</code>. Unnecessary boilerplate, margins, and binary image layers are stripped on the client side before structured markdown is transmitted.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">4. PostgreSQL Row-Level Security (Tenant Isolation)</h4>
-                    <p className="text-[#5E6C84]">
-                      Every project, epic, story, and task in SprintX is partitioned using PostgreSQL Row-Level Security (RLS) linked strictly to <code>auth.uid() = user_id</code>. Unauthenticated queries evaluate to 0 rows. Cross-tenant access is architecturally prevented at the database kernel level.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">5. Data Retention &amp; 1-Click Cascade Deletion</h4>
-                    <p className="text-[#5E6C84]">
-                      You retain full control over your project lifecycle. When a squad lead or manager initiates a project deletion from the board, SprintX atomically executes a cascade deletion across all child records (<code>tasks</code> &rarr; <code>stories</code> &rarr; <code>epics</code> &rarr; <code>projects</code>) with zero orphaned records remaining in the database.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">6. Contact &amp; Data Protection Officer</h4>
-                    <p className="text-[#5E6C84]">
-                      For GDPR compliance inquiries, data export requests, or security audits, contact our security team at <span className="font-mono text-[#0052CC]">security@sprintx.io</span>.
-                    </p>
-                  </section>
-                </div>
-              )}
-
-              {/* TERMS OF SERVICE CONTENT */}
-              {legalModal === 'terms' && (
-                <div className="space-y-5">
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">1. Acceptance of Terms</h4>
-                    <p className="text-[#5E6C84]">
-                      By creating an account, accessing the SprintX web platform, or using our automated agile board decomposition engines, you and your organization agree to be bound by these Terms of Service.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5 bg-emerald-50/60 p-3.5 rounded-lg border border-emerald-100">
-                    <h4 className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                      <FileCheck size={14} className="text-emerald-600" />
-                      <span>2. 100% Customer Intellectual Property Ownership</span>
-                    </h4>
-                    <p className="text-emerald-900/80">
-                      You retain exclusive, unencumbered ownership of all materials uploaded to SprintX, including all generated epics, user stories, acceptance criteria, story point allocations, and sprint backlogs. SprintX claims no rights, title, or interest in your software requirements or technical outputs.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">3. Multi-Key High Availability Engine</h4>
-                    <p className="text-[#5E6C84]">
-                      SprintX incorporates a multi-key failover gateway. In the event of upstream rate-limiting or quota exhaustion on a primary AI provider key, the platform automatically rotates to active backup keys in the tenant pool to guarantee uninterrupted planning workflows.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">4. Acceptable Use Policy</h4>
-                    <p className="text-[#5E6C84]">
-                      You agree not to use SprintX to process illegal, infringing, or malicious content, attempt to bypass PostgreSQL Row-Level Security policies, conduct unauthorized denial-of-service tests, or extract other tenants' partitioned data.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">5. Service Level Agreement &amp; Availability</h4>
-                    <p className="text-[#5E6C84]">
-                      We provide SprintX under an enterprise-grade high availability standard. Scheduled maintenance windows are communicated in advance via platform notifications.
-                    </p>
-                  </section>
-
-                  <section className="space-y-1.5">
-                    <h4 className="text-sm font-bold text-[#172B4D]">6. Governing Law</h4>
-                    <p className="text-[#5E6C84]">
-                      These terms shall be governed by and construed in accordance with applicable enterprise commercial standards and federal laws.
-                    </p>
-                  </section>
-                </div>
-              )}
-
-            </div>
-
-            {/* Modal Footer */}
-            <div className="px-6 py-3.5 bg-slate-50 border-t border-[#EBECF0] flex items-center justify-between flex-shrink-0">
-              <div className="text-meta text-[#5E6C84]">
-                Enterprise Security &amp; Compliance Verified
-              </div>
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={legalModal === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+        >
+          <div className="glass-panel rounded-2xl max-w-lg w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-title font-bold text-[#172B4D]">
+                {legalModal === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="px-4 py-2 bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="p-1 rounded-lg text-[#5E6C84] hover:text-[#172B4D] hover:bg-black/5 cursor-pointer"
+                aria-label="Close modal"
               >
-                Close &amp; Understand
+                <CloseIcon size={16} />
               </button>
             </div>
-
+            <p className="text-body text-[#5E6C84] leading-relaxed">
+              {legalModal === 'privacy'
+                ? 'SprintX isolates every workspace so your projects, specs, and team roster remain private to your account. Demo mode runs locally in your browser session without saving data to our servers.'
+                : 'By using SprintX, you agree to use the service responsibly for lawful project planning and requirement management. Workspace owners control member access and project deletion.'}
+            </p>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setLegalModal(null)}
+                className="px-4 py-2 rounded-full bg-[#0052CC] hover:bg-[#0747A6] text-white text-meta font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }
-

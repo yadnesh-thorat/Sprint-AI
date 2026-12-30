@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 1421 >> stream
+BT
+/F1 16 Tf
+50 750 Td
+(Acme Payments v2 - Software Requirement Specification \\(SRS\\)) Tj
+/F1 10 Tf
+0 -22 Td
+(Version: 1.0  |  Sample Document for SprintX Live Demo) Tj
+/F1 11 Tf
+0 -18 Td
+( ) Tj
+0 -18 Td
+(1. Overview) Tj
+0 -18 Td
+(Build a secure, responsive payment checkout and merchant audit workflow) Tj
+0 -18 Td
+(supporting card and UPI payments with GST receipt exports.) Tj
+0 -18 Td
+( ) Tj
+0 -18 Td
+(2. Epic: Checkout & Payments) Tj
+0 -18 Td
+(- Story: Card & UPI Checkout Flow) Tj
+0 -18 Td
+(  [FE] Build responsive checkout form with card mask and validation \\(5 pts, 8h\\)) Tj
+0 -18 Td
+(  [BE] Add idempotent payment intent API to prevent duplicate charges \\(5 pts, 10h\\)) Tj
+0 -18 Td
+(  [QA] Verify webhook signature handling and failure recovery \\(3 pts, 6h\\)) Tj
+0 -18 Td
+(  [FE] Design downloadable GST receipt PDF export \\(2 pts, 4h\\)) Tj
+0 -18 Td
+( ) Tj
+0 -18 Td
+(3. Epic: Security & Observability) Tj
+0 -18 Td
+(- Story: Rate Limiting & Audit Log) Tj
+0 -18 Td
+(  [BE] Add per-workspace rate limit rules on payment endpoints \\(3 pts, 6h\\)) Tj
+0 -18 Td
+(  [FE] Ship searchable merchant audit log table \\(3 pts, 6h\\)) Tj
+0 -18 Td
+( ) Tj
+0 -18 Td
+(4. Non-Functional Requirements) Tj
+0 -18 Td
+(- All workspace data must remain isolated per organization.) Tj
+0 -18 Td
+(- Checkout form must support keyboard navigation and clear focus states.) Tj
+0 -18 Td
+(- Target sprint deadline: 2027-01-31.) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001713 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1783
+%%EOF

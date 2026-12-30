@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Disallow: /admin
+Disallow: /board
+Disallow: /backlog
+Disallow: /roadmap
+Disallow: /my-tasks
+Disallow: /upload
+Disallow: /specs
+Disallow: /reports
+Disallow: /team
+Disallow: /settings
+Disallow: /sample-pdf

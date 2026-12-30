@@ -79,6 +79,29 @@
   }
 }
 
+/* React Bits-inspired ShinyText subtle sweep */
+@keyframes rb-shine {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.rb-shiny-text {
+  background: linear-gradient(
+    110deg,
+    currentColor 35%,
+    #4C9AFF 50%,
+    currentColor 65%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rb-shine 4.5s linear infinite;
+}
+
 /* Honor system reduced-transparency preference */
 @media (prefers-reduced-transparency: reduce) {
   .glass-bar,

@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import DemoGuideCard from './DemoGuideCard';
 import logo from '../assets/logo.png';
 
 const isUUID = (str) => typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
@@ -521,13 +522,25 @@ export default function Layout({ children }) {
       section: 'PLANNING',
       items: [
         { path: '/board', label: 'Active Sprints', icon: <Kanban size={18} />, badge: null },
+        { path: '/backlog', label: 'Backlog', icon: <Layers size={18} />, badge: null },
+        { path: '/roadmap', label: 'Roadmap', icon: <Compass size={18} />, badge: null },
+        { path: '/my-tasks', label: 'My Tasks', icon: <CheckSquare size={18} />, badge: null },
+      ]
+    },
+    { 
+      section: 'TOOLS',
+      items: [
         { path: '/upload', label: 'Upload Specs', icon: <FileUp size={18} />, badge: null },
+        { path: '/sample-pdf', label: 'Sample PDF', icon: <Download size={18} />, badge: null },
+        { path: '/specs', label: 'Specs History', icon: <Bookmark size={18} />, badge: null },
+        { path: '/reports', label: 'Reports', icon: <BarChart3 size={18} />, badge: null },
       ]
     },
     { 
       section: 'TEAM',
       items: [
         { path: '/team', label: 'Team', icon: <Users size={18} />, badge: null },
+        { path: '/settings', label: 'Settings', icon: <Settings size={18} />, badge: null },
       ]
     },
     ...(user?.isSuperAdmin ? [
@@ -592,36 +605,32 @@ export default function Layout({ children }) {
               </span>
             </div>
           ) : (
-            <>
-              {/* Primary "+ Create" Action Button */}
-              <button
-                onClick={() => setCreateModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0052CC] hover:bg-[#0747A6] active:bg-[#00388B] text-white text-xs font-bold shadow-xs transition-all cursor-pointer ml-1 sm:ml-2"
-              >
-                <Plus size={15} />
-                <span>Create</span>
-              </button>
-
-              {/* Quick Nav Links (Visible on Large Screens) */}
-              <div className="hidden xl:flex items-center gap-1 text-xs font-medium text-[#42526E] ml-2">
-                <Link to="/board" className="px-2.5 py-1.5 rounded hover:bg-[#EBECF0] hover:text-[#172B4D] transition-colors font-semibold">
-                  Active Sprints
-                </Link>
-                <Link to="/team" className="px-2.5 py-1.5 rounded hover:bg-[#EBECF0] hover:text-[#172B4D] transition-colors">
-                  Teams
-                </Link>
-                <Link to="/upload" className="px-2.5 py-1.5 rounded hover:bg-[#EBECF0] hover:text-[#172B4D] transition-colors">
-                  AI Automations
-                </Link>
-              </div>
-            </>
+            <button
+              onClick={() => setCreateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F5F7] text-[#172B4D] border border-[#DFE1E6] text-body font-medium transition-colors cursor-pointer ml-2"
+              title="Quick create ticket (C)"
+            >
+              <Plus size={15} className="text-[#0052CC]" />
+              <span>Quick Create</span>
+            </button>
           )}
         </div>
 
-        {/* Right Section: Search + Notifications + Profile */}
+          {/* Right Section: Search + Notifications + Profile */}
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          {user?.isDemo && (
+            <Link
+              to="/register"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-meta font-semibold hover:bg-amber-100 transition-colors"
+              title="Previewing local demo workspace — click to create a free account"
+            >
+              <span>Demo Mode</span>
+              <span className="text-[#0052CC]">Sign Up</span>
+            </Link>
+          )}
           
-          {/* Global Search Box with Live Results Dropdown */}
+          {/* Global Search Box (hidden on /board where board search owns focus) */}
+          {!location.pathname.startsWith('/board') && (
           <div className="relative hidden md:block" ref={searchContainerRef}>
             <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#5E6C84]">
               <Search size={14} />
@@ -680,6 +689,7 @@ export default function Layout({ children }) {
               </div>
             )}
           </div>
+          )}
 
           {/* Interactive Notification Bell */}
           <div className="relative" ref={notifMenuRef}>
@@ -1062,10 +1072,10 @@ export default function Layout({ children }) {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
-                            <div className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                               activeProjectId === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700'
                             }`}>
-                              <Layers size={13} />
+                              <Layers size={15} />
                             </div>
                             <div className="min-w-0">
                               <div className="text-body font-medium truncate leading-tight">All Projects</div>
@@ -1079,7 +1089,7 @@ export default function Layout({ children }) {
 
                         {userProjects.map(proj => {
                           const isCurrent = (activeProjectId === proj.id) || (!activeProjectId && userProjects[0]?.id === proj.id);
-                          const initials = proj.name ? proj.name.slice(0, 3).toUpperCase() : 'SPX';
+                          const initials = proj.name ? proj.name.slice(0, 2).toUpperCase() : 'SP';
                           return (
                             <div
                               key={proj.id}
@@ -1097,16 +1107,16 @@ export default function Layout({ children }) {
                                 className="flex items-center gap-2.5 min-w-0 flex-1 pr-2 text-left cursor-pointer"
                               >
                                 <div 
-                                  className={`w-6 h-6 rounded flex items-center justify-center text-meta font-bold shrink-0 ${
+                                  className={`w-8 h-8 rounded-lg flex items-center justify-center text-meta font-bold shrink-0 ${
                                     isCurrent ? 'bg-[#0052CC] text-white' : 'bg-slate-200 text-slate-700'
                                   }`}
                                 >
                                   {initials}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold truncate leading-tight">{proj.name}</div>
-                                  <div className="text-meta text-gray-500 truncate">
-                                    {proj.deadline ? `Target: ${proj.deadline}` : 'Scrum Active Sprint'}
+                                  <div className="text-body font-medium truncate leading-tight">{proj.name}</div>
+                                  <div className="text-meta text-[#5E6C84] truncate">
+                                    {proj.deadline ? `Target ${proj.deadline}` : 'Active Sprint'}
                                   </div>
                                 </div>
                                 {isCurrent && (
@@ -1145,7 +1155,7 @@ export default function Layout({ children }) {
                       className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs font-bold text-[#0052CC] hover:bg-blue-100/60 rounded-md transition-colors cursor-pointer"
                     >
                       <FolderPlus size={14} />
-                      <span>+ Create New Project Board</span>
+                      <span>Create Project Board</span>
                     </button>
 
                     <button
@@ -2034,6 +2044,7 @@ export default function Layout({ children }) {
           </div>
         </div>
       )}
+      {user?.isDemo && <DemoGuideCard />}
     </div>
   );
 }

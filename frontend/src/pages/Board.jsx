@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { getDemoProjects } from '../lib/workspaceData';
 import { 
   Loader2, 
   X, 
@@ -44,6 +45,120 @@ const COLUMN_CONFIG = {
   IN_REVIEW: { label: 'IN REVIEW', badgeBg: 'bg-[#FFF0B3]', badgeText: 'text-[#172B4D]', dot: 'bg-[#FFAB00]' },
   DONE: { label: 'DONE', badgeBg: 'bg-[#E3FCEF]', badgeText: 'text-[#006644]', dot: 'bg-[#36B37E]' },
 };
+
+const DEMO_MEMBERS = [
+  { id: 'demo-fe-1', name: 'Aarav Patel', role: 'Frontend Engineer' },
+  { id: 'demo-be-1', name: 'Maya Nair', role: 'Backend Engineer' },
+  { id: 'demo-qa-1', name: 'Rohan Desai', role: 'QA Engineer' },
+];
+
+const DEMO_BOARD_PROJECTS = [
+  {
+    id: 'demo-project-1',
+    name: 'Acme Payments v2 (Demo)',
+    deadline: '2027-01-31',
+    epics: [
+      {
+        id: 'demo-epic-1',
+        title: 'Checkout & Payments',
+        stories: [
+          {
+            id: 'demo-story-1',
+            title: 'Card & UPI Checkout Flow',
+            description: 'End-to-end payment flow with instant confirmation and retry states.',
+            tasks: [
+              {
+                id: 'SPX-101',
+                title: 'Build responsive checkout form',
+                description: 'Card number, expiry, CVC validation, and accessible error states.',
+                status: 'IN_PROGRESS',
+                requiredRole: 'FE',
+                storyPoints: 5,
+                estimatedHours: 8,
+                assignedTo: DEMO_MEMBERS[0],
+                subtasks: [
+                  { id: 'ds-1', title: 'Add card formatting mask', done: true },
+                  { id: 'ds-2', title: 'Wire inline validation messages', done: false },
+                ],
+              },
+              {
+                id: 'SPX-102',
+                title: 'Add idempotent payment intent API',
+                description: 'Prevent duplicate charges on network retry using idempotency keys.',
+                status: 'IN_REVIEW',
+                requiredRole: 'BE',
+                storyPoints: 5,
+                estimatedHours: 10,
+                assignedTo: DEMO_MEMBERS[1],
+                subtasks: [
+                  { id: 'ds-3', title: 'Persist idempotency key', done: true },
+                  { id: 'ds-4', title: 'Add timeout retry tests', done: true },
+                ],
+              },
+              {
+                id: 'SPX-103',
+                title: 'Verify webhook signature & failure recovery',
+                description: 'Automated integration checks for declined and expired cards.',
+                status: 'TODO',
+                requiredRole: 'QA',
+                storyPoints: 3,
+                estimatedHours: 6,
+                assignedTo: DEMO_MEMBERS[2],
+                subtasks: [],
+              },
+              {
+                id: 'SPX-104',
+                title: 'Design receipt PDF export',
+                description: 'Generate downloadable payment receipt with GST summary.',
+                status: 'DONE',
+                requiredRole: 'FE',
+                storyPoints: 2,
+                estimatedHours: 4,
+                assignedTo: DEMO_MEMBERS[0],
+                subtasks: [{ id: 'ds-5', title: 'Match invoice print layout', done: true }],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'demo-epic-2',
+        title: 'Security & Observability',
+        stories: [
+          {
+            id: 'demo-story-2',
+            title: 'Rate Limiting & Audit Log',
+            description: 'Protect checkout routes and log key merchant actions.',
+            tasks: [
+              {
+                id: 'SPX-105',
+                title: 'Add per-workspace rate limit rules',
+                description: 'Enforce burst limits on payment initiation endpoints.',
+                status: 'TODO',
+                requiredRole: 'BE',
+                storyPoints: 3,
+                estimatedHours: 6,
+                assignedTo: DEMO_MEMBERS[1],
+                subtasks: [],
+              },
+              {
+                id: 'SPX-106',
+                title: 'Ship merchant audit log table',
+                description: 'Searchable log of refunds, payouts, and role updates.',
+                status: 'IN_PROGRESS',
+                requiredRole: 'FE',
+                storyPoints: 3,
+                estimatedHours: 6,
+                assignedTo: DEMO_MEMBERS[0],
+                subtasks: [],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
 
 export default function Board() {
   const { user, userProjects, activeProjectId, setActiveProjectId, refreshProjects, deleteProject } = useAuth();
@@ -118,6 +233,10 @@ export default function Board() {
 
   // Fetch team members for assignee dropdown
   const fetchMembers = async () => {
+    if (user?.isDemo) {
+      setAvailableMembers(DEMO_MEMBERS);
+      return;
+    }
     if (!user?.id) {
       setAvailableMembers([]);
       return;
@@ -131,6 +250,11 @@ export default function Board() {
   };
 
   const fetchBoard = async () => {
+    if (user?.isDemo) {
+      setProjects(getDemoProjects());
+      setLoading(false);
+      return;
+    }
     if (!user?.id) {
       setProjects([]);
       setLoading(false);
@@ -225,13 +349,12 @@ export default function Board() {
       }));
     }
 
-    // Attempt Supabase DB update if not mock ID
-    if (!sTaskId.startsWith('SPX-')) {
-      const updateData = {};
-      if (newStatus) updateData.status = newStatus;
-      if (newDescription !== undefined) updateData.description = newDescription;
-      await supabase.from('tasks').update(updateData).eq('id', sTaskId);
-    }
+    // Attempt Supabase DB update if not demo or mock ID
+    if (user?.isDemo || sTaskId.startsWith('SPX-')) return;
+    const updateData = {};
+    if (newStatus) updateData.status = newStatus;
+    if (newDescription !== undefined) updateData.description = newDescription;
+    await supabase.from('tasks').update(updateData).eq('id', sTaskId);
   };
 
   const handleDragStart = (e, task) => {
@@ -403,10 +526,11 @@ export default function Board() {
     );
   }
 
-  const isAllProjects = (activeProjectId === 'ALL') || (!projectId && activeProjectId === 'ALL');
+  const queryProjectId = searchParams.get('project');
+  const isAllProjects = !queryProjectId && ((activeProjectId === 'ALL') || (!projectId && activeProjectId === 'ALL'));
   const project = isAllProjects 
     ? { name: 'All Sprint Projects (Portfolio Overview)', id: 'ALL' }
-    : (projects.find(p => p.id === (projectId || activeProjectId)) || projects[0] || {});
+    : (projects.find(p => p.id === (queryProjectId || projectId || activeProjectId)) || projects[0] || {});
 
   let allTasks = [];
   const targetProjects = isAllProjects ? projects : (project.epics ? [project] : (projects.length > 0 ? [projects[0]] : []));
@@ -455,46 +579,30 @@ export default function Board() {
       {/* 1. SUB-HEADER: BREADCRUMB & CONTROLS — 8pt Grid + Layered Glass */}
       <div className="px-6 pt-6 pb-4 glass-bar flex-shrink-0">
         
-        {/* Breadcrumb path (Type: Meta 12px) */}
-        <div className="flex items-center gap-2 text-meta text-[#5E6C84] mb-2 font-medium">
-          <Link to="/board" className="hover:text-[#0052CC] hover:underline">Projects</Link>
-          <ChevronRight size={12} />
-          <span className="text-[#0052CC] font-semibold truncate max-w-xs">
-            {project.name || user?.organization || 'SprintX Core Software'}
-          </span>
-          <ChevronRight size={12} />
-          <span className="text-[#172B4D] font-semibold">Active Sprints</span>
-        </div>
-
         {/* Board Title & Action Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           
-          {/* Project Title with Interactive Switcher Dropdown */}
+          {/* Board Title with Subtle Switcher Dropdown */}
           <div className="relative" ref={boardDropdownRef}>
             <button
               type="button"
               onClick={() => setBoardProjectDropdownOpen(!boardProjectDropdownOpen)}
-              className="flex items-center gap-2 group text-left p-2 -ml-2 rounded-lg hover:bg-black/5 transition-colors cursor-pointer"
+              className="flex flex-col group text-left p-1 -ml-1 rounded-lg hover:bg-black/5 transition-colors cursor-pointer"
               title="Switch project board"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#0052CC] text-white flex items-center justify-center font-bold text-meta shadow-xs">
-                {project.name ? project.name.slice(0, 3).toUpperCase() : 'SPX'}
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-title font-bold text-[#172B4D]">
+                  Active Sprints
+                </h1>
+                <ChevronDown 
+                  size={16} 
+                  className={`text-[#5E6C84] group-hover:text-[#172B4D] transition-transform duration-200 ${boardProjectDropdownOpen ? 'rotate-180' : ''}`} 
+                />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-title sm:text-display font-bold text-[#172B4D] truncate max-w-sm sm:max-w-lg">
-                    {project.name || 'Active Sprints Board'}
-                  </h1>
-                  <ChevronDown 
-                    size={18} 
-                    className={`text-[#5E6C84] group-hover:text-[#172B4D] transition-transform duration-200 ${boardProjectDropdownOpen ? 'rotate-180' : ''}`} 
-                  />
-                </div>
-                <div className="flex items-center gap-2 text-xs text-[#5E6C84]">
-                  <span>{project.deadline ? `Target: ${project.deadline}` : 'Continuous Scrum Flow'}</span>
-                  <span>•</span>
-                  <span className="font-semibold text-blue-600">{allTasks.length} Issues</span>
-                </div>
+              <div className="flex items-center gap-4 text-meta text-[#5E6C84]">
+                <span className="truncate max-w-xs">{project.name || 'Sprint Board'}</span>
+                <span>{project.deadline ? `Target ${project.deadline}` : 'Continuous flow'}</span>
+                <span className="font-medium text-[#0052CC]">{allTasks.length} issues</span>
               </div>
             </button>
 
@@ -511,7 +619,7 @@ export default function Board() {
                 <div className="py-1 max-h-60 overflow-y-auto divide-y divide-[#EBECF0]">
                   {projects.map(p => {
                     const isSelected = p.id === project.id;
-                    const initials = p.name ? p.name.slice(0, 3).toUpperCase() : 'SPX';
+                    const initials = p.name ? p.name.slice(0, 2).toUpperCase() : 'SP';
                     return (
                       <div
                         key={p.id}
@@ -528,7 +636,7 @@ export default function Board() {
                           className="flex items-center gap-2.5 min-w-0 flex-1 pr-2 text-left cursor-pointer"
                         >
                           <div 
-                            className={`w-6 h-6 rounded flex items-center justify-center text-meta font-bold shrink-0 ${
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center text-meta font-bold shrink-0 ${
                               isSelected ? 'bg-[#0052CC] text-white' : 'bg-[#EBECF0] text-[#42526E]'
                             }`}
                           >
@@ -600,19 +708,6 @@ export default function Board() {
               <FolderPlus size={14} className="text-[#0052CC]" />
               <span>Import Requirements</span>
             </Link>
-
-            {/* Manager Delete Board Action (Visible when viewing specific project) */}
-            {!isAllProjects && project?.id && (
-              <button
-                type="button"
-                onClick={() => setDeleteConfirmProject(project)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-red-600 hover:text-red-700 bg-white hover:bg-red-50 border border-red-200 transition-colors cursor-pointer"
-                title={`Delete project "${project.name}"`}
-              >
-                <Trash2 size={13} />
-                <span className="hidden sm:inline">Delete Board</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -685,15 +780,39 @@ export default function Board() {
                   style={{ width: `${totalTasks > 0 ? (doneTasks / totalTasks) * 100 : 0}%` }}
                 />
               </div>
-              <span className="font-bold text-[#006644]">{doneTasks}/{totalTasks} Tasks Done</span>
+              <span className="font-semibold text-[#006644]">{doneTasks} / {totalTasks} done</span>
             </div>
           </div>
         </div>
+
+        {/* Sticky 4-Column Status Headers — aligned directly above Kanban columns */}
+        <div className="hidden lg:grid grid-cols-4 gap-2.5 mt-3 pt-2.5 border-t border-slate-200/70">
+          {COLUMNS.map(colKey => {
+            const colConfig = COLUMN_CONFIG[colKey];
+            const count = displayedTasks.filter(t => (t.status || 'TODO') === colKey).length;
+            return (
+              <div
+                key={colKey}
+                className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white/70 border border-slate-200/70"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colConfig.dot}`} />
+                  <span className="text-meta font-semibold text-[#172B4D] uppercase truncate">
+                    {colConfig.label}
+                  </span>
+                </div>
+                <span className="text-meta font-semibold text-[#5E6C84] bg-white px-2 py-0.5 rounded border border-slate-200/80">
+                  {count}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 2. SPRINT BOARD KANBAN COLUMNS — 8pt Grid + Layered Glass */}
-      <div className="flex-1 overflow-hidden p-4 sm:p-6 bg-transparent flex flex-col">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 h-full w-full flex-1">
+      {/* 2. SPRINT BOARD KANBAN COLUMNS — Tight Crisp Spacing */}
+      <div className={`flex-1 overflow-hidden p-3 sm:p-4 bg-transparent flex flex-col ${user?.isDemo ? 'pb-16' : ''}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 h-full w-full flex-1">
           {COLUMNS.map(colKey => {
             const colConfig = COLUMN_CONFIG[colKey];
             const tasksInCol = displayedTasks.filter(t => (t.status || 'TODO') === colKey);
@@ -701,7 +820,7 @@ export default function Board() {
             return (
               <div
                 key={colKey}
-                className={`flex-1 min-w-0 rounded-xl p-2 flex flex-col h-full border transition-colors overflow-hidden backdrop-blur-md ${
+                className={`flex-1 min-w-0 rounded-xl p-1.5 flex flex-col h-full border transition-colors overflow-hidden backdrop-blur-md ${
                   dragOverCol === colKey 
                     ? 'bg-[#DEEBFF]/60 border-[#0052CC]' 
                     : 'bg-white/45 border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
@@ -712,8 +831,8 @@ export default function Board() {
                 onDrop={(e) => handleDrop(e, colKey)}
               >
                 
-                {/* Column Header (Type: Meta 12px) */}
-                <div className="flex items-center justify-between px-4 py-2 mb-2 glass-card rounded-lg flex-shrink-0">
+                {/* Column Header (visible only below lg where sticky header row is hidden) */}
+                <div className="flex lg:hidden items-center justify-between px-4 py-2 mb-2 glass-card rounded-lg flex-shrink-0">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colConfig.dot}`} />
                     <span className="text-meta font-semibold text-[#172B4D] uppercase truncate">
@@ -728,7 +847,7 @@ export default function Board() {
                 </div>
 
                 {/* Column Card Container (Vertical Scroll Only) */}
-                <div className="space-y-2 overflow-y-auto flex-1 pr-0.5 custom-scrollbar">
+                <div className="space-y-1.5 overflow-y-auto flex-1 p-0.5 custom-scrollbar">
                   {tasksInCol.map((task, idx) => {
                     const taskId = task.id || `SPX-${100 + idx}`;
                     const isSelected = selectedTask && String(selectedTask.id) === String(task.id);
@@ -739,7 +858,7 @@ export default function Board() {
                         draggable
                         onDragStart={(e) => handleDragStart(e, task)}
                         onClick={() => setSelectedTask(task)}
-                        className={`glass-card rounded-lg p-4 transition-all cursor-grab active:cursor-grabbing hover:border-[#4C9AFF] hover:-translate-y-0.5 group ${
+                        className={`glass-card rounded-lg p-3 transition-colors cursor-grab active:cursor-grabbing hover:border-[#4C9AFF] group ${
                           isSelected ? 'ring-2 ring-[#0052CC] border-[#0052CC]' : ''
                         }`}
                       >
@@ -748,9 +867,9 @@ export default function Board() {
                           {task.title}
                         </div>
 
-                        {/* Story Parent Tag (Type: Meta 12px) */}
+                        {/* Story Parent Label (plain muted text, no pill noise) */}
                         {task.storyTitle && (
-                          <div className="text-meta font-medium text-[#5E6C84] bg-slate-100/80 border border-slate-200/70 rounded px-2 py-0.5 mb-2 truncate max-w-full inline-block">
+                          <div className="text-meta text-[#5E6C84] mb-2 truncate">
                             {task.storyTitle}
                           </div>
                         )}
@@ -771,10 +890,10 @@ export default function Board() {
                           </div>
 
                           {/* Meta: Role & Assignee */}
-                          <div className="flex items-center gap-1 flex-shrink-0">
+                          <div className="flex items-center gap-2 flex-shrink-0">
                             
                             {/* Role Badge */}
-                            <span className={`text-meta font-extrabold px-1.5 py-0.5 rounded uppercase ${
+                            <span className={`text-meta font-semibold px-2 py-0.5 rounded uppercase ${
                               task.requiredRole === 'FE' 
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                                 : task.requiredRole === 'BE'
@@ -786,7 +905,7 @@ export default function Board() {
 
                             {/* Assignee Avatar */}
                             <div 
-                              className="w-4.5 h-4.5 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-meta font-bold shadow-2xs ring-1 ring-white"
+                              className="w-6 h-6 shrink-0 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-meta font-semibold ring-1 ring-white"
                               title={task.assignedTo?.name || 'Unassigned'}
                             >
                               {task.assignedTo?.name ? task.assignedTo.name.charAt(0) : 'U'}
@@ -896,10 +1015,11 @@ export default function Board() {
                       setQuickTaskForm({ title: '', role: 'FE', assignedTo: '' });
                       setCreatingInCol(colKey);
                     }}
-                    className="mt-1.5 w-full py-1.5 px-2 text-xs font-medium text-[#5E6C84] hover:text-[#172B4D] hover:bg-white rounded border border-transparent hover:border-[#DFE1E6] transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                    className="mt-2 w-full py-1.5 px-2 text-meta font-medium text-[#5E6C84] hover:text-[#172B4D] hover:bg-white/80 rounded-lg border border-transparent hover:border-[#DFE1E6] transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                    aria-label={`Add task in ${colConfig.label}`}
                   >
                     <Plus size={13} className="text-[#0052CC]" />
-                    <span>Create in {colConfig.label}</span>
+                    <span>Add</span>
                   </button>
                 )}
               </div>

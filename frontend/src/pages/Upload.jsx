@@ -1,13 +1,14 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { UploadCloud, Loader2, Calendar, FileText, X, FolderKanban, ChevronRight, CheckCircle2, Zap, FileCode, ArrowDown } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { getAiConfig, decomposeSrsWithGemini } from '../lib/ai';
 import { convertPdfToMarkdown, estimateTokenCount } from '../lib/pdfParser';
+import { DEMO_MEMBERS, saveDemoProject } from '../lib/workspaceData';
 
 export default function Upload() {
-  const { user } = useAuth();
+  const { user, setActiveProjectId, refreshProjects } = useAuth();
   const [formData, setFormData] = useState({ 
     name: 'E-Commerce & Payment Microservices (SPX)', 
     deadline: '', 
@@ -20,7 +21,14 @@ export default function Upload() {
   const [loadingStep, setLoadingStep] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (searchParams.get('sample') === '1') {
+      loadPreset('fintech');
+    }
+  }, [searchParams]);
 
   const processFile = async (selectedFile) => {
     if (!selectedFile) return;
@@ -223,6 +231,55 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
         board = parseFallbackBoard(formData.name, srsText || formData.content);
       }
 
+      // If Demo Mode, build real structured project from the parsed PDF/spec and open immediately on /board
+      if (user?.isDemo) {
+        let taskSeq = 200;
+        const demoProjId = `demo-proj-${Date.now()}`;
+        const demoProject = {
+          id: demoProjId,
+          name: formData.name || 'Imported Spec (Demo)',
+          deadline: formData.deadline || null,
+          created_at: new Date().toISOString(),
+          epics: (board.epics || []).map((epicData, eIdx) => ({
+            id: `${demoProjId}-epic-${eIdx}`,
+            title: epicData.title || `Epic ${eIdx + 1}`,
+            stories: (epicData.stories || []).map((storyData, sIdx) => ({
+              id: `${demoProjId}-story-${eIdx}-${sIdx}`,
+              title: storyData.title || `Story ${sIdx + 1}`,
+              description: storyData.description || '',
+              tasks: (storyData.tasks || []).map((taskData, tIdx) => {
+                const role = String(taskData.requiredRole || 'FE').toUpperCase().includes('BE')
+                  ? 'BE'
+                  : String(taskData.requiredRole || 'FE').toUpperCase().includes('QA')
+                  ? 'QA'
+                  : 'FE';
+                const member = DEMO_MEMBERS[tIdx % DEMO_MEMBERS.length];
+                taskSeq += 1;
+                return {
+                  id: `SPX-${taskSeq}`,
+                  title: taskData.title,
+                  description: taskData.description || '',
+                  status: 'TODO',
+                  requiredRole: role,
+                  storyPoints: taskData.storyPoints || 3,
+                  estimatedHours: taskData.estimatedHours || 6,
+                  assignedTo: member,
+                  subtasks: [],
+                };
+              }),
+            })),
+          })),
+        };
+        saveDemoProject(demoProject);
+        localStorage.setItem('sprintx_active_project_id', demoProjId);
+        window.dispatchEvent(new CustomEvent('sprintx:board-refresh'));
+        setLoadingStep('Created! Opening your generated sprint board...');
+        setTimeout(() => {
+          navigate(`/board?project=${encodeURIComponent(demoProjId)}`);
+        }, 350);
+        return;
+      }
+
       setLoadingStep('Saving backlog to your workspace...');
 
       // 1. Create Project in DB
@@ -328,10 +385,16 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
         console.warn('Database save note:', dbErr);
       }
 
+      if (projectId) {
+        await refreshProjects();
+        setActiveProjectId(projectId);
+        window.dispatchEvent(new CustomEvent('sprintx:board-refresh'));
+      }
+
       setLoadingStep('Completed! Redirecting to Active Sprints...');
       setTimeout(() => {
         navigate('/board');
-      }, 500);
+      }, 350);
 
     } catch (err) {
       console.error('Failed to process SRS:', err);
@@ -356,55 +419,67 @@ The platform must ingest unstructured customer prompt inputs, decompose them int
           <span className="text-[#172B4D] font-semibold">Import Requirements</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#172B4D] tracking-tight">
+            <h1 className="text-title font-bold text-[#172B4D]">
               Import Requirements Specification
             </h1>
-            <p className="text-xs text-[#5E6C84] mt-0.5">
+            <p className="text-meta text-[#5E6C84] mt-1">
               Parse technical specifications into structured epics, user stories, and role-assigned backlog tasks.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Main Workspace Form */}
-      <div className="p-4 sm:p-6 bg-[#FAFBFC] flex-1 w-full">
-        <div className="max-w-4xl mx-auto">
+      {/* Main Workspace Form — Full-width 8pt Grid + Layered Glass */}
+      <div className={`p-4 sm:p-6 bg-transparent flex-1 w-full ${user?.isDemo ? 'pb-20' : ''}`}>
+        <div className="w-full max-w-6xl">
           
           {/* Quick Presets */}
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#5E6C84] uppercase tracking-wider">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-meta font-semibold text-[#5E6C84] uppercase tracking-wider">
               Sample Specifications
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => loadPreset('fintech')}
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-[#DFE1E6] rounded text-[#172B4D] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-meta font-medium glass-card rounded-lg text-[#172B4D] hover:bg-white transition-colors cursor-pointer"
               >
                 Fintech & Payments
               </button>
               <button
                 type="button"
                 onClick={() => loadPreset('ai')}
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-[#DFE1E6] rounded text-[#172B4D] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-meta font-medium glass-card rounded-lg text-[#172B4D] hover:bg-white transition-colors cursor-pointer"
               >
                 Service Pipeline
               </button>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-[#DFE1E6] p-6 sm:p-8 w-full relative shadow-xs">
+          <div className="glass-card rounded-xl p-4 sm:p-6 w-full relative">
             
-            {/* Loading Overlay */}
-            {loading && (
-              <div className="absolute inset-0 z-20 bg-white/95 flex flex-col items-center justify-center p-6 text-center rounded-lg">
-                <Loader2 className="w-8 h-8 text-[#0052CC] animate-spin mb-3" />
-                <h3 className="text-sm font-semibold text-[#172B4D]">Decomposing requirements into backlog...</h3>
-                <p className="text-xs text-[#5E6C84] mt-1 font-mono">{loadingStep}</p>
-                <div className="w-56 h-1 bg-[#EBECF0] rounded-full overflow-hidden mt-4">
-                  <div className="h-full bg-[#0052CC] rounded-full w-2/3 transition-all" />
+            {/* Full-screen Click-Locking Overlay while parsing PDF or generating sprint */}
+            {(loading || parsingFile) && (
+              <div
+                className="fixed inset-0 z-[100] bg-slate-900/25 backdrop-blur-sm flex items-center justify-center p-4 cursor-wait"
+                role="alertdialog"
+                aria-modal="true"
+                aria-busy="true"
+                aria-label="Processing specification document"
+              >
+                <div className="glass-panel rounded-2xl p-6 sm:p-8 max-w-sm w-full text-center">
+                  <Loader2 className="w-8 h-8 text-[#0052CC] animate-spin mx-auto mb-3" />
+                  <h3 className="text-body font-bold text-[#172B4D]">
+                    {parsingFile ? 'Reading PDF document...' : 'Creating your sprint backlog...'}
+                  </h3>
+                  <p className="text-meta text-[#5E6C84] mt-1">
+                    {parsingFile ? 'Extracting clean text locally before processing.' : loadingStep}
+                  </p>
+                  <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-4">
+                    <div className="h-full bg-[#0052CC] rounded-full w-2/3 transition-all" />
+                  </div>
                 </div>
               </div>
             )}

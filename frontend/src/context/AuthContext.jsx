@@ -11,10 +11,35 @@ const AuthContext = createContext({
   refreshProjects: async () => [],
   createProject: async () => {},
   login: async () => {},
+  loginDemo: () => {},
   register: async () => {},
   updateProfile: async () => {},
   logout: async () => {}
 });
+
+const DEMO_STORAGE_KEY = 'sprintx_demo_session';
+const DEMO_USER = {
+  id: 'demo-workspace',
+  email: 'demo@sprintx.app',
+  name: 'Demo Visitor',
+  organization: 'Acme Fintech (Demo)',
+  role: 'Product Lead',
+  teamSize: '5-15 engineers',
+  industry: 'Fintech & SaaS',
+  website: '',
+  slug: 'acme-fintech-demo',
+  estimationScale: 'Fibonacci (1, 2, 3, 5, 8, 13)',
+  sprintCadence: '2 Weeks (Standard)',
+  defaultVelocity: 24,
+  avatarColor: '#0052CC',
+  initials: 'DM',
+  isSuperAdmin: false,
+  isDemo: true,
+  raw: null
+};
+const DEMO_PROJECTS = [
+  { id: 'demo-project-1', name: 'Acme Payments v2 (Demo)', deadline: '2027-01-31' }
+];
 
 const isUUID = (str) => typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
 
@@ -107,12 +132,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    // Get initial session
+    // Get initial session (or restore active demo preview)
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
+        sessionStorage.removeItem(DEMO_STORAGE_KEY);
         const u = formatUserData(session.user);
         setUser(u);
         fetchUserProjects(u.id);
+      } else if (sessionStorage.getItem(DEMO_STORAGE_KEY) === '1') {
+        setUser(DEMO_USER);
+        setUserProjects(DEMO_PROJECTS);
+        setActiveProjectIdState(DEMO_PROJECTS[0].id);
       }
       setLoading(false);
     });
@@ -120,10 +150,11 @@ export const AuthProvider = ({ children }) => {
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
+        sessionStorage.removeItem(DEMO_STORAGE_KEY);
         const u = formatUserData(session.user);
         setUser(u);
         fetchUserProjects(u.id);
-      } else {
+      } else if (sessionStorage.getItem(DEMO_STORAGE_KEY) !== '1') {
         setUser(null);
         setUserProjects([]);
         setActiveProjectIdState(null);
@@ -235,7 +266,18 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginDemo = () => {
+    sessionStorage.removeItem('sprintx_demo_guide_dismissed');
+    sessionStorage.setItem(DEMO_STORAGE_KEY, '1');
+    setUser(DEMO_USER);
+    setUserProjects(DEMO_PROJECTS);
+    setActiveProjectIdState(DEMO_PROJECTS[0].id);
+    setLoading(false);
+    return DEMO_USER;
+  };
+
   const login = async (email, password) => {
+    sessionStorage.removeItem(DEMO_STORAGE_KEY);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     if (data?.user) {
@@ -286,7 +328,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    sessionStorage.removeItem(DEMO_STORAGE_KEY);
+    if (!user?.isDemo) {
+      await supabase.auth.signOut();
+    }
     setUser(null);
     setUserProjects([]);
     setActiveProjectIdState(null);
@@ -308,6 +353,7 @@ export const AuthProvider = ({ children }) => {
       createProject, 
       deleteProject,
       login, 
+      loginDemo,
       register, 
       updateProfile, 
       logout, 
